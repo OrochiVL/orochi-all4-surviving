@@ -40,7 +40,9 @@ Desktop:
 - Mouse: look around
 - E: interact
 - Space: fire
+- Shift: dodge with brief invulnerability (2.6-second cooldown)
 - R: reload (24-round magazine, 96 reserve)
+- E: interact with the terminal, optional archive records and exit
 - F: call Savimbi when combo is full
 - G or C: switch camera
 
