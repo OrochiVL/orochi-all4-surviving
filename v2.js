@@ -84,7 +84,10 @@ function character(color,accent,role='operative'){
  }
  const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.62,.24),cloth);pack.position.set(0,1.34,-.27);g.add(pack);
  const radio=new THREE.Mesh(new THREE.BoxGeometry(.12,.23,.09),trim);radio.position.set(-.36,1.08,.22);g.add(radio);
- g.userData={armPivots,legPivots,torso,head,walkPhase:Math.random()*5};return g;
+ const muzzleFlash=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffd58a}));
+ muzzleFlash.position.set(0,.02,-1.08);muzzleFlash.visible=false;rifle.add(muzzleFlash);
+ const muzzleLight=new THREE.PointLight(0xffa94f,0,3);muzzleLight.position.copy(muzzleFlash.position);rifle.add(muzzleLight);
+ g.userData={armPivots,legPivots,torso,head,rifle,muzzleFlash,muzzleLight,recoil:0,walkPhase:Math.random()*5};return g;
 }
 const player=character(0x1b2734,0x8d6d46,'hero');player.position.set(0,0,5);scene.add(player);
 const savimbi=character(0x353d35,0xb68a4d,'mentor');savimbi.scale.set(1.1,1.1,1.1);savimbi.visible=false;scene.add(savimbi);
@@ -130,7 +133,7 @@ const terminalLabel=addTextSprite('TERMINAL DE ARQUIVO');terminalLabel.position.
 const exitLabel=addTextSprite('SAÍDA DE SERVIÇO');exitLabel.position.set(0,2.5,-30);scene.add(exitLabel);
 
 let started=false,paused=false,completed=false,health=100,combo=0,cameraMode=0,objective=0,allyActive=false,allyTimer=0,allyCooldown=0,attackCooldown=0,toastTimer=0;
-let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0,allyShotCooldown=0;
+let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0,allyShotCooldown=0,lookPointer=null,lastLookX=0,lastLookY=0;
 const clock=new THREE.Clock();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showToast(message){ui.toast.textContent=message;ui.toast.classList.remove('hidden');toastTimer=2.8;}
@@ -160,6 +163,7 @@ function updateCombatEffects(dt){
 function attack(){
  if(!started||paused||completed||attackCooldown>0)return;
  attackCooldown=.24;
+ player.userData.recoil=.12;player.userData.muzzleFlash.visible=true;player.userData.muzzleLight.intensity=3;
  const origin=player.position.clone().add(new THREE.Vector3(0,1.42,0));
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
  const end=origin.clone().addScaledVector(forward,22);
@@ -197,6 +201,7 @@ function updateAlly(dt){
   if(best>7){dir.normalize();savimbi.position.addScaledVector(dir,dt*4.2);}
   else if(allyShotCooldown<=0){
    allyShotCooldown=.42;
+   savimbi.userData.recoil=.09;savimbi.userData.muzzleFlash.visible=true;savimbi.userData.muzzleLight.intensity=2.2;
    const muzzle=savimbi.position.clone().add(new THREE.Vector3(0,1.42,0));
    const aim=target.mesh.position.clone().add(new THREE.Vector3(0,1.15,0));
    spawnTracer(muzzle,aim,0xffd18a);spawnImpact(aim);
@@ -231,13 +236,18 @@ function updateEnemies(dt){
 }
 function animateCharacter(model,moving,dt,boost=1){
  const data=model.userData;if(!data.armPivots)return;data.walkPhase+=dt*(moving?10:2.2);
+ data.recoil=Math.max(0,(data.recoil||0)-dt);
+ if(data.muzzleFlash){data.muzzleFlash.visible=data.recoil>0;data.muzzleLight.intensity=data.recoil>0?2.8:0;data.rifle.position.z=.28+data.recoil*.65;data.rifle.rotation.x=-.08-data.recoil*.35;}
  const swing=moving?Math.sin(data.walkPhase)*.62:Math.sin(data.walkPhase)*.025;
  data.armPivots[0].rotation.x=swing;data.armPivots[1].rotation.x=-swing;
  data.legPivots[0].rotation.x=-swing*.85;data.legPivots[1].rotation.x=swing*.85;
  model.position.y=moving?Math.abs(Math.sin(data.walkPhase*2))*.045:0;
 }
 function updatePlayer(dt){if(!started||paused||completed||cinematic>0)return;const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=new THREE.Vector3();dir.addScaledVector(fwd,moveZ);dir.addScaledVector(right,moveX);if(dir.lengthSq()>1)dir.normalize();player.position.addScaledVector(dir,dt*5.2);player.position.x=clamp(player.position.x,-16,16);player.position.z=clamp(player.position.z,-31,10);if(dir.lengthSq()>.01)player.rotation.y=Math.atan2(-dir.x,-dir.z);animateCharacter(player,dir.lengthSq()>.01,dt);}
-function updateCamera(dt){let desired;if(cinematic>0){cinematic-=dt;const target=savimbi.position.clone().add(new THREE.Vector3(0,1.2,0));desired=savimbi.position.clone().add(new THREE.Vector3(0,3,6));camera.position.lerp(desired,dt*2.5);camera.lookAt(target);return;}const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));if(cameraMode===0){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3,Math.cos(yaw)*7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);}else{const offset=new THREE.Vector3(Math.sin(yaw)*.7,2.15,Math.cos(yaw)*.7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));const look=target.clone().add(new THREE.Vector3(-Math.sin(yaw)*8, -.2,-Math.cos(yaw)*8));camera.lookAt(look);}}
+function updateCamera(dt){let desired;if(cinematic>0){cinematic-=dt;const target=savimbi.position.clone().add(new THREE.Vector3(0,1.2,0));desired=savimbi.position.clone().add(new THREE.Vector3(0,3,6));camera.position.lerp(desired,dt*2.5);camera.lookAt(target);return;}const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));
+ const lookDir=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ if(cameraMode===0){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3-pitch*2,Math.cos(yaw)*7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(lookDir,4));}
+ else{const offset=new THREE.Vector3(Math.sin(yaw)*.7,2.05,Math.cos(yaw)*.7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(lookDir,12));}}
 function toggleCamera(){cameraMode=1-cameraMode;showToast(cameraMode===0?'Câmara: terceira pessoa.':'Câmara: sobre o ombro.');}
 function updatePrompt(){if(!started||paused||completed){ui.prompt.classList.add('hidden');return;}const d=player.position.distanceTo(new THREE.Vector3(0,0,-18));const exit=player.position.distanceTo(new THREE.Vector3(0,0,-30));const can=(objective===0&&d<3.2)||(objective>=2&&exit<3.5&&enemies.every(e=>!e.alive));ui.prompt.classList.toggle('hidden',!can);ui.prompt.textContent=objective===0?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';}
 function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · DISPONÍVEL';showToast('Savimbi está pronto para ser chamado.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateCombatEffects(dt);updatePrompt();}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
@@ -250,6 +260,17 @@ function readKeys(){if(isTouch)return;moveX=(keys.KeyD||keys.ArrowRight?1:0)-(ke
 setInterval(readKeys,30);
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!paused){yaw-=e.movementX*.0024;pitch=clamp(pitch-e.movementY*.0015,-.4,.55);}});
 renderer.domElement.addEventListener('click',()=>{if(started&&!paused&&!isTouch&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!isTouch||!started||paused||e.clientX<innerWidth*.38)return;
+ lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture?.(lookPointer);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!isTouch||e.pointerId!==lookPointer)return;
+ const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;
+ yaw-=dx*.006;pitch=clamp(pitch-dy*.004,-.55,.65);
+});
+function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
+renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 $('start-btn').addEventListener('click',startGame);$('briefing-continue').addEventListener('click',enterGame);
 $('pause-btn').addEventListener('click',()=>{if(started&&!paused)pauseGame();});$('resume-btn').addEventListener('click',resumeGame);$('restart-btn').addEventListener('click',resetGame);$('replay-btn').addEventListener('click',resetGame);
 $('camera-btn').addEventListener('click',toggleCamera);$('ally-btn').addEventListener('click',callSavimbi);
