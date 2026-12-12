@@ -1,56 +1,52 @@
 # OROCHI: ALL 4 SURVIVING
-## Protótipo Web — Capítulo 01: Rato de Bunker
 
-Este pacote contém uma primeira fatia jogável em 3D para navegador, inspirada no roteiro fornecido. É um protótipo de desenvolvimento, não o jogo completo nem uma produção final.
+Third-person action-adventure and political thriller in an alternate-history Angola. The project targets desktop and mobile browsers, with a long-term streamer-friendly direction.
 
-### Executar
-1. Extrai o ZIP.
-2. Abre um terminal na pasta do projecto.
-3. Inicia um servidor HTTP local:
-   - Python: `python3 -m http.server 8000`
-   - ou Node: `npx serve .`
-4. Abre `http://localhost:8000` num navegador moderno.
-5. É necessária ligação à Internet para carregar Three.js e as fontes externas.
+## Current status
+The public build is an early Three.js technical prototype. It is not yet the Angola story version. The previous NEXA/NEON/Kinaxixi sandbox remains in the repository as a technical baseline while the new vertical slice is developed.
 
-Não abras `index.html` directamente com `file://`; os módulos ES podem ser bloqueados pelo navegador.
+## Narrative documents
+- `docs/STORY_BIBLE_V2.md` — new story canon and characters.
+- `docs/HISTORICAL_TIMELINE_AND_CAST.md` — historical timeline, public-figure research register and portrayal rules.
+- `docs/MISSION_PLAN_V2.md` — mission-by-mission production breakdown.
+- `docs/GAME_DESIGN.md` — gameplay and technical design.
+- `docs/ROADMAP.md` — staged production plan.
 
-### Controlos
-**Computador**
-- `W A S D`: mover
-- rato: olhar à volta (clica no jogo para activar)
-- `E`: interagir / recolher
-- `Espaço`: disparar
-- `F`: Fúria Neon (consome vida)
+## Planned first playable slice
+**Mission 01 — O Regresso**
+- Orochi explores a secret reconstruction facility.
+- Jonas Savimbi returns in the alternate-history premise.
+- Savimbi becomes mentor, guide and map adviser.
+- The player learns movement, interaction and camera controls.
+- A combo meter unlocks Savimbi's cinematic combat assist.
+- Desktop and mobile controls are supported.
 
-**Telemóvel**
-- joystick no canto inferior esquerdo: mover
-- botões à direita: interagir, atacar e Fúria Neon
+The opening Parliament sequence is a prologue showing the final chapter's crisis. It freezes into the main menu; starting a new game takes the player back to Mission 01.
 
-### O que já está implementado
-- cenário 3D original de ruínas urbanas inspirado no Kinaxixi;
-- câmara de terceira pessoa;
-- movimento para teclado e controlos tácteis;
-- inimigos com perseguição e dano;
-- munições limitadas e recolha de mantimentos;
-- Fúria Neon com custo de vida;
-- objectivo e condição de conclusão da missão;
-- HUD e ecrãs de início/fim.
+## Run the current technical prototype
+1. Start a local server in the project directory:
+   `python3 -m http.server 8000`
+2. Open `http://localhost:8000`.
+3. A modern browser and Internet access are required for the current Three.js CDN import.
 
-### Limitações conhecidas
-- inimigos e cenário usam geometria provisória; faltam modelos, animações e áudio profissionais;
-- a missão é uma demonstração curta, não os cinco actos do roteiro;
-- não existe ainda backend, contas, gravação de progresso, modo cooperativo ou integração Twitch;
-- o multiplayer e as interacções com audiência devem ser implementados numa fase própria, depois de estabilizar o núcleo do jogo.
+## Current prototype controls
+Desktop:
+- WASD: move
+- Mouse: look around
+- E: interact
+- Space: attack
+- F: legacy prototype ability
 
-### Estrutura
-- `index.html` — interface e carregamento
-- `style.css` — HUD, menus e adaptação mobile
-- `game.js` — mundo 3D, jogador, inimigos, interacções e ciclo de jogo
-- `docs/GAME_DESIGN.md` — visão e decisões de produto
-- `docs/ROADMAP.md` — fases seguintes
+Mobile:
+- Virtual joystick: move
+- On-screen buttons: interact, attack and legacy ability
 
-### Princípios de produção
-- manter o cânone narrativo do roteiro;
-- não apresentar dados fictícios como factos reais;
-- separar sistemas de jogo, interface, conteúdo narrativo e serviços online à medida que o projecto crescer;
-- nunca adicionar monetização pay-to-win.
+These controls describe the legacy sandbox and will be updated as the Angola vertical slice is implemented.
+
+## Production principles
+- Preserve a deployable main branch.
+- Build in small, testable increments.
+- Keep documented history separate from invented scenes.
+- Use fictional composite characters for invented criminal conduct and direct-action boss encounters.
+- Obtain appropriate rights for likenesses, voice, photographs, music and trademarks before commercial release.
+- Do not introduce pay-to-win mechanics.
