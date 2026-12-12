@@ -161,7 +161,7 @@ function playTone(startHz,endHz,duration=.12,wave='sawtooth',volume=.035){
 function updateAmmo(){if(ui.ammoLabel)ui.ammoLabel.textContent=ammo+' / '+reserveAmmo;}
 function showToast(message){ui.toast.textContent=message;ui.toast.classList.remove('hidden');toastTimer=2.8;}
 function setObjective(title,sub){ui.objective.textContent=title;ui.sub.textContent=sub;}
-function setCombo(v){combo=clamp(v,0,100);ui.combo.style.width=combo+'%';ui.comboLabel.textContent=Math.round(combo)+' / 100';const ready=combo>=100&&!allyActive&&allyCooldown<=0;ui.ally.disabled=!ready;ui.mobileAlly.disabled=!ready;}
+function setCombo(v){combo=clamp(v,0,100);ui.combo.style.width=combo+'%';ui.comboLabel.textContent=Math.round(combo)+' / 100';const ready=combo>=100&&!allyActive&&allyCooldown<=0;ui.ally.disabled=!ready;ui.mobileAlly.disabled=!ready;if(ready)ui.allyState.textContent='SAVIMBI · PODER DISPONÍVEL';else if(!allyActive&&mentorIntroduced&&allyCooldown<=0)ui.allyState.textContent='SAVIMBI · ACOMPANHA';}
 function updateHealth(){ui.health.style.width=health+'%';ui.healthLabel.textContent=Math.round(health)+'%';}
 function setScreen(which){[ui.menu,ui.briefing,ui.pause,ui.complete].forEach(s=>s.classList.add('hidden'));if(which)which.classList.remove('hidden');}
 function startGame(){setScreen(ui.briefing);}
@@ -261,7 +261,7 @@ function updateAlly(dt){
   const follow=player.position.clone().add(new THREE.Vector3(1.5,0,1.5));savimbi.position.lerp(follow,dt*1.8);
  }
  if(allyTimer<=0){
-  allyActive=false;savimbi.visible=mentorIntroduced;allyCooldown=24;ui.allyState.textContent='SAVIMBI · ACOMPANHA';ui.allyState.style.color='#9ba8b2';showToast('Savimbi retirou-se. A habilidade está em recarga.');
+  allyActive=false;savimbi.visible=mentorIntroduced;allyCooldown=24;ui.allyState.textContent='SAVIMBI · ACOMPANHA';ui.allyState.style.color='#9ba8b2';showToast('Savimbi continua contigo. O apoio de combate está em recarga.');
   if(enemies.every(e=>!e.alive)&&objective===1){objective=2;door.visible=false;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}
  }
 }
@@ -326,7 +326,7 @@ function updateRadar(){
  const p=point(player.position.x,player.position.z);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-yaw);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
 }
 function updatePrompt(){if(!started||paused||completed){ui.prompt.classList.add('hidden');return;}const d=player.position.distanceTo(new THREE.Vector3(0,0,-18));const exit=player.position.distanceTo(new THREE.Vector3(0,0,-30));const can=(objective===0&&d<3.2)||(objective>=2&&exit<3.5&&enemies.every(e=>!e.alive));ui.prompt.classList.toggle('hidden',!can);ui.prompt.textContent=objective===0?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';}
-function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · DISPONÍVEL';showToast('Savimbi está pronto para ser chamado.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · ACOMPANHA';showToast('Savimbi está pronto. Enche o combo para activar o apoio.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
 tick();
 
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));});
