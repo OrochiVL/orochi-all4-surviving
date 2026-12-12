@@ -263,7 +263,7 @@ function attack(){
   if(target.hp<=0){target.alive=false;scene.remove(target.mesh);setCombo(combo+14);showToast('Alvo neutralizado.');}
   else showToast('Impacto confirmado. Unidade inimiga ferida.');
  }else{
-  spawnTracer(origin,end,0x9fc7d5);setCombo(combo+3);
+  spawnTracer(origin,end,0x9fc7d5);
  }
  if(enemies.every(e=>!e.alive)&&objective===1){objective=2;door.visible=false;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');showToast('Área segura. A saída foi desbloqueada.');}
 }
