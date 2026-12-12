@@ -46,7 +46,7 @@ const consoleBase=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.2,.9),darkMat);cons
 const consoleScreen=new THREE.Mesh(new THREE.BoxGeometry(1.2,.72,.05),cyanMat);consoleScreen.position.set(0,1.35,-18.44);scene.add(consoleScreen);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.3,.035,8,48),goldMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.05,-18);scene.add(ring);
 
-function character(color,accent){
+function character(color,accent,role='operative'){
  const g=new THREE.Group(),armor=mat(color,.72,.12),trim=mat(accent,.48,.3),cloth=mat(0x17212b),skin=mat(0x98785d),boot=mat(0x101820,.9);
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.78,5,10),armor);torso.position.y=1.22;torso.castShadow=true;g.add(torso);
  const chest=new THREE.Mesh(new THREE.BoxGeometry(.62,.48,.28),trim);chest.position.set(0,1.34,.22);g.add(chest);
@@ -55,6 +55,21 @@ function character(color,accent){
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.2,10),skin);neck.position.y=1.72;g.add(neck);
  const hair=new THREE.Mesh(new THREE.SphereGeometry(.265,12,8,0,Math.PI*2,0,Math.PI*.55),mat(0x171a1b));hair.position.set(0,2.04,-.015);g.add(hair);
  const eyes=new THREE.Mesh(new THREE.BoxGeometry(.17,.035,.025),mat(0x171b20));eyes.position.set(0,1.99,.237);g.add(eyes);
+ if(role==='hero'){
+  const mask=new THREE.Mesh(new THREE.BoxGeometry(.39,.2,.12),mat(0x111923));mask.position.set(0,1.82,.21);g.add(mask);
+  const hood=new THREE.Mesh(new THREE.SphereGeometry(.31,12,8,0,Math.PI*2,0,Math.PI*.56),mat(0x101923));hood.position.set(0,2.02,-.045);g.add(hood);
+ }else if(role==='mentor'){
+  const beret=new THREE.Mesh(new THREE.SphereGeometry(.29,14,8),trim);beret.scale.set(1.18,.28,1.05);beret.position.set(0,2.22,0);g.add(beret);
+  const beard=new THREE.Mesh(new THREE.ConeGeometry(.16,.28,8),mat(0x252321));beard.position.set(0,1.73,.2);beard.rotation.x=-.18;g.add(beard);
+  const scarf=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,6,12),trim);scarf.position.set(0,1.68,0);scarf.rotation.x=Math.PI/2;g.add(scarf);
+ }else{
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.29,12,8,0,Math.PI*2,0,Math.PI*.55),trim);helmet.position.set(0,2.04,0);g.add(helmet);
+ }
+ const rifle=new THREE.Group();
+ const stock=new THREE.Mesh(new THREE.BoxGeometry(.12,.13,.55),cloth);stock.position.z=-.18;rifle.add(stock);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.72,8),boot);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.02,-.68);rifle.add(barrel);
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(.09,.23,.12),boot);grip.position.set(0,-.13,-.24);rifle.add(grip);
+ rifle.position.set(.42,1.08,.28);rifle.rotation.x=-.08;g.add(rifle);
  const armPivots=[],legPivots=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.43,1.48,0);g.add(arm);armPivots.push(arm);
@@ -71,10 +86,10 @@ function character(color,accent){
  const radio=new THREE.Mesh(new THREE.BoxGeometry(.12,.23,.09),trim);radio.position.set(-.36,1.08,.22);g.add(radio);
  g.userData={armPivots,legPivots,torso,head,walkPhase:Math.random()*5};return g;
 }
-const player=character(0x1b2734,0x8d6d46);player.position.set(0,0,5);scene.add(player);
-const savimbi=character(0x353d35,0xb68a4d);savimbi.scale.set(1.1,1.1,1.1);savimbi.visible=false;scene.add(savimbi);
+const player=character(0x1b2734,0x8d6d46,'hero');player.position.set(0,0,5);scene.add(player);
+const savimbi=character(0x353d35,0xb68a4d,'mentor');savimbi.scale.set(1.1,1.1,1.1);savimbi.visible=false;scene.add(savimbi);
 const enemies=[];
-function makeEnemy(x,z){const g=character(0x523c39,0x7d4437);g.position.set(x,0,z);scene.add(g);enemies.push({mesh:g,hp:3,alive:true,attackWait:0});}
+function makeEnemy(x,z){const g=character(0x523c39,0x7d4437,'security');g.position.set(x,0,z);scene.add(g);enemies.push({mesh:g,hp:3,alive:true,attackWait:0});}
 makeEnemy(-6,-12);makeEnemy(6,-23);makeEnemy(10,-5);
 function addFacilityDetails(){
  const pipeMat=mat(0x596873,.42,.62),warning=mat(0xd5a34e,.5,.25),screenMat=new THREE.MeshStandardMaterial({color:0x42b8c4,emissive:0x12616c,emissiveIntensity:1.8,roughness:.3});
