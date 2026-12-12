@@ -25,7 +25,7 @@
         <p class="lead">Há memórias que não podem ser enterradas.</p>
         <p class="menu-note">Missão 01 · Instalação de Reconstrução</p>
         <button id="start-btn" class="primary-btn">INICIAR MISSÃO <span>→</span></button>
-        <p class="controls-hint">WASD mover · rato olhar · E interagir · Espaço disparar · R recarregar · C mudar câmara</p>
+        <p class="controls-hint">WASD mover · rato olhar · E interagir · Espaço disparar · Shift esquivar · R recarregar · C mudar câmara</p>
       </div>
       <div class="menu-mark">01<span>/07</span></div>
     </section>
@@ -47,7 +47,7 @@
         <div class="meter"><i id="health-fill"></i></div>
         <div class="status-line combo-line"><span>COMBO</span><span id="combo-label">0 / 100</span></div>
         <div class="meter combo-meter"><i id="combo-fill"></i></div>
-        <div class="status-line ammo-line"><span>MUNIÇÃO</span><strong id="ammo-label">24 / 96</strong></div><div class="ally-state" id="ally-state">SAVIMBI · INACTIVO</div>
+        <div class="status-line ammo-line"><span>MUNIÇÃO</span><strong id="ammo-label">24 / 96</strong></div><div class="status-line evade-line"><span>ESQUIVA</span><strong id="evade-label">PRONTA</strong></div><div class="meter evade-meter"><i id="evade-fill"></i></div><div class="ally-state" id="ally-state">SAVIMBI · INACTIVO</div>
       </div>
       <div class="hud-actions">
         <button id="camera-btn" class="hud-btn">CÂMARA <b>G</b></button>
@@ -64,7 +64,7 @@
         <button id="mobile-interact" class="touch-btn">E</button>
         <button id="mobile-attack" class="touch-btn attack">ATQ</button>
         <button id="mobile-ally" class="touch-btn ally-touch" disabled> SAVIMBI </button>
-        <button id="mobile-camera" class="touch-btn">CAM</button><button id="mobile-reload" class="touch-btn">RLD</button>
+        <button id="mobile-camera" class="touch-btn">CAM</button><button id="mobile-reload" class="touch-btn">RLD</button><button id="mobile-dodge" class="touch-btn dodge-touch">ESQ</button>
       </div>
     </div>
 
