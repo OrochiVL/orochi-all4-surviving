@@ -1,0 +1,103 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $ = id => document.getElementById(id);
+const ui = {
+  menu:$('menu-screen'), briefing:$('briefing-screen'), hud:$('hud'), pause:$('pause-screen'),
+  complete:$('complete-screen'), mobile:$('mobile-controls'), objective:$('objective-text'),
+  sub:$('objective-sub'), prompt:$('interaction-prompt'), toast:$('toast'), combo:$('combo-fill'),
+  comboLabel:$('combo-label'), health:$('health-fill'), healthLabel:$('health-label'),
+  allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair')
+};
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const sceneHost = $('scene');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101b27);
+scene.fog = new THREE.Fog(0x101b27, 15, 52);
+const camera = new THREE.PerspectiveCamera(66, innerWidth/innerHeight, .1, 120);
+const renderer = new THREE.WebGLRenderer({antialias:!isTouch, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = !isTouch;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+sceneHost.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9db7ca,0x18202a,2.1));
+const keyLight = new THREE.DirectionalLight(0xffd8a0,2.3);
+keyLight.position.set(-8,14,5); keyLight.castShadow=!isTouch; scene.add(keyLight);
+const blueLight = new THREE.PointLight(0x39a9c7,25,18); blueLight.position.set(0,3,-8); scene.add(blueLight);
+const redLight = new THREE.PointLight(0xb94c39,13,13); redLight.position.set(8,2,-14); scene.add(redLight);
+
+const mat = (color,roughness=.82,metalness=.05) => new THREE.MeshStandardMaterial({color,roughness,metalness});
+const floorMat=mat(0x283541), wallMat=mat(0x3a4650), darkMat=mat(0x111b25), goldMat=mat(0xb68a4d,.42,.4);
+const cyanMat=mat(0x4ac4c5,.3,.25), enemyMat=mat(0x75483d), playerMat=mat(0x1d2937), skinMat=mat(0x98785d);
+function box(w,h,d,material,x,y,z,cast=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m;}
+box(36,.5,46,floorMat,0,-.35,-10);
+box(36,.6,1,wallMat,0,4,-33);box(36,.6,1,wallMat,0,4,13);
+box(1,4,46,wallMat,-18,1.7,-10);box(1,4,46,wallMat,18,1.7,-10);
+for(let z=-28;z<10;z+=8){box(.35,4,1.2,darkMat,-9,1.7,z);box(.35,4,1.2,darkMat,9,1.7,z);}
+for(let x=-14;x<=14;x+=7){box(1.3,.18,1.3,goldMat,x,3.7,-8);const lamp=new THREE.PointLight(0x79cbd1,7,9);lamp.position.set(x,3.3,-8);scene.add(lamp);}
+for(let i=0;i<7;i++){box(2.2,1.4,1.5,darkMat,-13+(i%3)*3,.45,-24+Math.floor(i/3)*7,true);box(1.6,.1,.1,cyanMat,-13+(i%3)*3,1.2,-24+Math.floor(i/3)*7);}
+box(5,.18,2,goldMat,0,.08,-27);
+const door=box(7,3.5,.3,darkMat,0,1.45,-32);
+const terminal= new THREE.Group(); terminal.position.set(0,0,-18);scene.add(terminal);
+box(1.2,1.5,.8,darkMat,0,.65,0).parent.remove; // keep geometry independent; create console group below
+const consoleBase=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.2,.9),darkMat);consoleBase.position.set(0,.55,-18);scene.add(consoleBase);
+const consoleScreen=new THREE.Mesh(new THREE.BoxGeometry(1.2,.72,.05),cyanMat);consoleScreen.position.set(0,1.35,-18.44);scene.add(consoleScreen);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.3,.035,8,48),goldMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.05,-18);scene.add(ring);
+
+function character(color,accent){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),mat(color));body.position.y=1.15;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),skinMat);head.position.y=1.95;head.castShadow=true;g.add(head);const vest=new THREE.Mesh(new THREE.BoxGeometry(.72,.52,.22),mat(accent,.65,.2));vest.position.set(0,1.25,.28);g.add(vest);const legs=new THREE.Mesh(new THREE.BoxGeometry(.62,.55,.42),mat(0x17212b));legs.position.y=.35;g.add(legs);return g;}
+const player=character(0x1b2734,0x8d6d46);player.position.set(0,0,5);scene.add(player);
+const savimbi=character(0x353d35,0xb68a4d);savimbi.scale.set(1.1,1.1,1.1);savimbi.visible=false;scene.add(savimbi);
+const enemies=[];
+function makeEnemy(x,z){const g=character(0x523c39,0x7d4437);g.position.set(x,0,z);scene.add(g);enemies.push({mesh:g,hp:3,alive:true,attackWait:0});}
+makeEnemy(-6,-12);makeEnemy(6,-23);makeEnemy(10,-5);
+const pickups=[];
+function addTextSprite(text){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='#07131ddd';c.fillRect(0,0,512,128);c.strokeStyle='#d8ad62';c.lineWidth=5;c.strokeRect(4,4,504,120);c.fillStyle='#f1e6d2';c.font='bold 34px Arial';c.textAlign='center';c.fillText(text,256,78);const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));sprite.scale.set(4.2,1.05,1);return sprite;}
+const terminalLabel=addTextSprite('TERMINAL DE ARQUIVO');terminalLabel.position.set(0,2.5,-18);scene.add(terminalLabel);
+const exitLabel=addTextSprite('SAÍDA DE SERVIÇO');exitLabel.position.set(0,2.5,-30);scene.add(exitLabel);
+
+let started=false,paused=false,completed=false,health=100,combo=0,cameraMode=0,objective=0,allyActive=false,allyTimer=0,allyCooldown=0,attackCooldown=0,toastTimer=0;
+let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0;
+const clock=new THREE.Clock();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function showToast(message){ui.toast.textContent=message;ui.toast.classList.remove('hidden');toastTimer=2.8;}
+function setObjective(title,sub){ui.objective.textContent=title;ui.sub.textContent=sub;}
+function setCombo(v){combo=clamp(v,0,100);ui.combo.style.width=combo+'%';ui.comboLabel.textContent=Math.round(combo)+' / 100';const ready=combo>=100&&!allyActive&&allyCooldown<=0;ui.ally.disabled=!ready;ui.mobileAlly.disabled=!ready;}
+function updateHealth(){ui.health.style.width=health+'%';ui.healthLabel.textContent=Math.round(health)+'%';}
+function setScreen(which){[ui.menu,ui.briefing,ui.pause,ui.complete].forEach(s=>s.classList.add('hidden'));if(which)which.classList.remove('hidden');}
+function startGame(){setScreen(ui.briefing);}
+function enterGame(){started=true;paused=false;setScreen(null);ui.hud.classList.remove('hidden');ui.crosshair.classList.remove('hidden');if(isTouch)ui.mobile.classList.remove('hidden');showToast('Instalação localizada. Investiga o terminal.');renderer.domElement.requestPointerLock?.();clock.start();}
+function pauseGame(){if(!started||completed)return;paused=true;document.exitPointerLock?.();setScreen(ui.pause);}
+function resumeGame(){paused=false;setScreen(null);if(!isTouch)renderer.domElement.requestPointerLock?.();clock.getDelta();}
+function resetGame(){location.reload();}
+function interact(){if(!started||paused||completed)return;const dist=player.position.distanceTo(new THREE.Vector3(0,0,-18));if(objective===0&&dist<3.2){objective=1;setObjective('Activar o arquivo','A instalação detectou uma presença não autorizada.');showToast('Terminal desbloqueado. A reconstrução foi iniciada.');consoleScreen.material=mat(0xe3b35c,.3);setTimeout(()=>{if(!completed){showToast('SINAL DE RECONSTRUÇÃO ESTÁVEL. ALGUÉM ESTÁ A RESPONDER.');setObjective('Defende a instalação','Neutraliza os drones de segurança.');}},1400);return;}const exitDist=player.position.distanceTo(new THREE.Vector3(0,0,-30));if(objective>=1&&exitDist<3.5&&enemies.every(e=>!e.alive)){completed=true;setScreen(ui.complete);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');return;}showToast('Aproxima-te do terminal ou da saída indicada.');}
+function attack(){if(!started||paused||completed||attackCooldown>0)return;attackCooldown=.42;let hit=false;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));for(const e of enemies){if(!e.alive)continue;const d=e.mesh.position.clone().sub(player.position);const distance=d.length();d.y=0;d.normalize();if(distance<3.2&&forward.dot(d)>.25){e.hp--;hit=true;setCombo(combo+18);e.mesh.rotation.z=.18;if(e.hp<=0){e.alive=false;scene.remove(e.mesh);setCombo(combo+12);showToast('Alvo neutralizado.');}}}if(!hit){setCombo(combo+4);showToast('Ataque executado. Mantém a pressão para aumentar o combo.');}if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');showToast('Área segura. A saída foi desbloqueada.');}}
+function callSavimbi(){if(combo<100||allyActive||allyCooldown>0)return;allyActive=true;allyTimer=18;combo=0;setCombo(0);cinematic=2.5;savimbi.visible=true;savimbi.position.copy(player.position).add(new THREE.Vector3(0,0,3));ui.allyState.textContent='SAVIMBI · EM COMBATE';ui.allyState.style.color='#e3bd75';showToast('SAVIMBI: “Estou aqui. Avança, não pares!”');}
+function updateAlly(dt){if(!allyActive)return;allyTimer-=dt;let target=null,best=999;for(const e of enemies){if(!e.alive)continue;const d=savimbi.position.distanceTo(e.mesh.position);if(d<best){best=d;target=e;}}if(target){const dir=target.mesh.position.clone().sub(savimbi.position);dir.y=0;if(best>1.8){dir.normalize();savimbi.position.addScaledVector(dir,dt*5);}else{target.hp-=dt*3.8;if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');}}}else{const follow=player.position.clone().add(new THREE.Vector3(1.5,0,1.5));savimbi.position.lerp(follow,dt*1.8);}if(allyTimer<=0){allyActive=false;savimbi.visible=false;allyCooldown=24;ui.allyState.textContent='SAVIMBI · A RECUPERAR';ui.allyState.style.color='#9ba8b2';showToast('Savimbi retirou-se. A habilidade está em recarga.');}}
+function updateEnemies(dt){if(!started||paused)return;for(const e of enemies){if(!e.alive)continue;const d=e.mesh.position.clone().sub(player.position);const dist=d.length();if(dist>2.2&&dist<14){d.y=0;d.normalize();e.mesh.position.addScaledVector(d,-dt*.8);}else if(dist<=2.2){e.attackWait-=dt;if(e.attackWait<=0){e.attackWait=1.5;if(!allyActive){health=clamp(health-5,0,100);updateHealth();if(health<=0){health=100;player.position.set(0,0,5);showToast('Orochi recuou para uma zona segura.');updateHealth();}}}}}}
+function updatePlayer(dt){if(!started||paused||completed||cinematic>0)return;const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=new THREE.Vector3();dir.addScaledVector(fwd,moveZ);dir.addScaledVector(right,moveX);if(dir.lengthSq()>1)dir.normalize();player.position.addScaledVector(dir,dt*5.2);player.position.x=clamp(player.position.x,-16,16);player.position.z=clamp(player.position.z,-31,10);if(dir.lengthSq()>.01)player.rotation.y=Math.atan2(-dir.x,-dir.z);}
+function updateCamera(dt){let desired;if(cinematic>0){cinematic-=dt;const target=savimbi.position.clone().add(new THREE.Vector3(0,1.2,0));desired=savimbi.position.clone().add(new THREE.Vector3(0,3,6));camera.position.lerp(desired,dt*2.5);camera.lookAt(target);return;}const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));if(cameraMode===0){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3,Math.cos(yaw)*7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);}else{const offset=new THREE.Vector3(Math.sin(yaw)*.7,2.15,Math.cos(yaw)*.7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));const look=target.clone().add(new THREE.Vector3(-Math.sin(yaw)*8, -.2,-Math.cos(yaw)*8));camera.lookAt(look);}}
+function toggleCamera(){cameraMode=1-cameraMode;showToast(cameraMode===0?'Câmara: terceira pessoa.':'Câmara: sobre o ombro.');}
+function updatePrompt(){if(!started||paused||completed){ui.prompt.classList.add('hidden');return;}const d=player.position.distanceTo(new THREE.Vector3(0,0,-18));const exit=player.position.distanceTo(new THREE.Vector3(0,0,-30));const can=(objective===0&&d<3.2)||(objective>=2&&exit<3.5&&enemies.every(e=>!e.alive));ui.prompt.classList.toggle('hidden',!can);ui.prompt.textContent=objective===0?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';}
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · DISPONÍVEL';showToast('Savimbi está pronto para ser chamado.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updatePrompt();}updateCamera(dt);renderer.render(scene,camera);}
+tick();
+
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE')interact();if(e.code==='Space')attack();if(e.code==='KeyF')callSavimbi();if(e.code==='KeyG'||e.code==='KeyC')toggleCamera();if(e.code==='Escape'&&started&&!paused)pauseGame();});
+document.addEventListener('keyup',e=>{keys[e.code]=false;});
+function readKeys(){if(isTouch)return;moveX=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);moveZ=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);}
+setInterval(readKeys,30);
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!paused){yaw-=e.movementX*.0024;pitch=clamp(pitch-e.movementY*.0015,-.4,.55);}});
+renderer.domElement.addEventListener('click',()=>{if(started&&!paused&&!isTouch&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.();});
+$('start-btn').addEventListener('click',startGame);$('briefing-continue').addEventListener('click',enterGame);
+$('pause-btn').addEventListener('click',()=>{if(started&&!paused)pauseGame();});$('resume-btn').addEventListener('click',resumeGame);$('restart-btn').addEventListener('click',resetGame);$('replay-btn').addEventListener('click',resetGame);
+$('camera-btn').addEventListener('click',toggleCamera);$('ally-btn').addEventListener('click',callSavimbi);
+$('mobile-interact').addEventListener('pointerdown',e=>{e.preventDefault();interact();});$('mobile-attack').addEventListener('pointerdown',e=>{e.preventDefault();attack();});$('mobile-ally').addEventListener('pointerdown',e=>{e.preventDefault();callSavimbi();});$('mobile-camera').addEventListener('pointerdown',e=>{e.preventDefault();toggleCamera();});
+const zone=$('joystick-zone'),knob=$('joystick-knob');let joyPointer=null,joyCenter=null;
+zone.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;zone.setPointerCapture(joyPointer);const r=zone.getBoundingClientRect();joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};moveJoy(e);});
+zone.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e);});
+function moveJoy(e){if(!joyCenter)return;const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y;const len=Math.hypot(dx,dy),scale=Math.min(1,len/42);const x=len?dx/len*scale:0,y=len?dy/len*scale:0;knob.style.transform=`translate(${x*36}px,${y*36}px)`;moveX=x;moveZ=-y;}
+function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyCenter=null;moveX=0;moveZ=0;knob.style.transform='translate(0,0)';}
+zone.addEventListener('pointerup',endJoy);zone.addEventListener('pointercancel',endJoy);
+setCombo(0);updateHealth();setObjective('Investiga a instalação','Encontra o terminal de arquivo.');
