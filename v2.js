@@ -6,7 +6,7 @@ const ui = {
   complete:$('complete-screen'), gameover:$('gameover-screen'), mobile:$('mobile-controls'), objective:$('objective-text'),
   sub:$('objective-sub'), prompt:$('interaction-prompt'), toast:$('toast'), combo:$('combo-fill'),
   comboLabel:$('combo-label'), health:$('health-fill'), healthLabel:$('health-label'), ammoLabel:$('ammo-label'),
-  allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair'), radar:$('radar-map'), evadeFill:$('evade-fill'), evadeLabel:$('evade-label'), evidenceCount:$('evidence-count')
+  allyState:$('ally-state'), threatCount:$('threat-count'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair'), radar:$('radar-map'), evadeFill:$('evade-fill'), evadeLabel:$('evade-label'), evidenceCount:$('evidence-count')
 };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const sceneHost = $('scene');
@@ -313,8 +313,10 @@ function defeatPlayer(){
  health=0;updateHealth();started=false;document.exitPointerLock?.();
  ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');setScreen(ui.gameover);
 }
-function damagePlayer(amount,message){
- if(invulnTimer>0||allyActive)return;
+function damagePlayer(amount,message,attackerPosition){
+ const savimbiProtects=allyActive&&savimbi.position.distanceTo(player.position)<4.5;
+ if(invulnTimer>0)return;
+ if(savimbiProtects){showToast('Savimbi interceptou o ataque!');return;}
  health=clamp(health-amount,0,100);updateHealth();playTone(115,52,.2,'square',.05);
  $('game-shell').classList.add('damage-hit');setTimeout(()=>$('game-shell').classList.remove('damage-hit'),180);
  if(health<=0){defeatPlayer();return;}
@@ -355,7 +357,7 @@ function updateEnemies(dt){
     e.telegraph.visible=false;e.attackWait=e.cooldown+Math.random()*.45;
     const range=e.mesh.position.distanceTo(player.position);
     const hit=e.type==='marksman'?(range<e.range&&range>3.1):range<e.range+.35;
-    if(hit)damagePlayer(e.damage,e.type==='marksman'?'Foste atingido por um disparo. Procura cobertura!':e.type==='heavy'?'O ataque pesado atingiu-te!':'Foste atingido. Usa Shift para esquivar.');
+    if(hit)damagePlayer(e.damage,e.type==='marksman'?'Foste atingido por um disparo. Procura cobertura!':e.type==='heavy'?'O ataque pesado atingiu-te!':'Foste atingido. Usa Shift para esquivar.',e.mesh.position);
    }
   }
  }
@@ -415,7 +417,7 @@ function updateRadar(){
  if(goal){const p=point(player.position.x,player.position.z);ctx.strokeStyle='rgba(216,173,98,.65)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(goal.x,goal.y);ctx.stroke();ctx.setLineDash([]);}
  ctx.fillStyle='#d8ad62';ctx.fillRect(terminalPoint.x-3,terminalPoint.y-3,6,6);for(const r of evidenceRecords){if(r.collected)continue;const ep=point(r.x,r.z);ctx.fillStyle='#65d7d0';ctx.fillRect(ep.x-2,ep.y-2,4,4);}
  ctx.fillStyle=objective>=2?'#65d7d0':'#7e8d98';ctx.fillRect(exitPoint.x-3,exitPoint.y-3,6,6);
- for(const e of enemies){if(!e.alive)continue;const p=point(e.mesh.position.x,e.mesh.position.z);ctx.fillStyle='#d66b58';ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();}
+ const remaining=enemies.filter(e=>e.alive).length;if(ui.threatCount)ui.threatCount.textContent='AMEAÇAS '+remaining;for(const e of enemies){if(!e.alive)continue;const p=point(e.mesh.position.x,e.mesh.position.z);ctx.fillStyle=e.type==='marksman'?'#e5b45d':e.type==='heavy'?'#b48bd0':e.type==='rusher'?'#e36b58':'#d66b58';ctx.beginPath();if(e.type==='heavy'){ctx.rect(p.x-4,p.y-4,8,8);}else if(e.type==='marksman'){ctx.moveTo(p.x,p.y-5);ctx.lineTo(p.x+4,p.y+4);ctx.lineTo(p.x-4,p.y+4);ctx.closePath();}else{ctx.arc(p.x,p.y,e.type==='rusher'?4:3.5,0,Math.PI*2);}ctx.fill();}
  if(savimbi.visible){const p=point(savimbi.position.x,savimbi.position.z);ctx.fillStyle='#65d7d0';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();}
  const p=point(player.position.x,player.position.z);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-yaw);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
 }
