@@ -130,7 +130,7 @@ const terminalLabel=addTextSprite('TERMINAL DE ARQUIVO');terminalLabel.position.
 const exitLabel=addTextSprite('SAÍDA DE SERVIÇO');exitLabel.position.set(0,2.5,-30);scene.add(exitLabel);
 
 let started=false,paused=false,completed=false,health=100,combo=0,cameraMode=0,objective=0,allyActive=false,allyTimer=0,allyCooldown=0,attackCooldown=0,toastTimer=0;
-let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0;
+let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0,allyShotCooldown=0;
 const clock=new THREE.Clock();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showToast(message){ui.toast.textContent=message;ui.toast.classList.remove('hidden');toastTimer=2.8;}
@@ -187,7 +187,33 @@ function attack(){
  if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');showToast('Área segura. A saída foi desbloqueada.');}
 }
 function callSavimbi(){if(combo<100||allyActive||allyCooldown>0)return;allyActive=true;allyTimer=18;combo=0;setCombo(0);cinematic=2.5;savimbi.visible=true;savimbi.position.copy(player.position).add(new THREE.Vector3(0,0,3));ui.allyState.textContent='SAVIMBI · EM COMBATE';ui.allyState.style.color='#e3bd75';showToast('SAVIMBI: “Estou aqui. Avança, não pares!”');}
-function updateAlly(dt){if(!allyActive)return;allyTimer-=dt;let target=null,best=999;for(const e of enemies){if(!e.alive)continue;const d=savimbi.position.distanceTo(e.mesh.position);if(d<best){best=d;target=e;}}if(target){const dir=target.mesh.position.clone().sub(savimbi.position);dir.y=0;if(best>1.8){dir.normalize();savimbi.position.addScaledVector(dir,dt*5);}else{target.hp-=dt*3.8;if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');}}}else{const follow=player.position.clone().add(new THREE.Vector3(1.5,0,1.5));savimbi.position.lerp(follow,dt*1.8);}if(allyTimer<=0){allyActive=false;savimbi.visible=false;allyCooldown=24;ui.allyState.textContent='SAVIMBI · A RECUPERAR';ui.allyState.style.color='#9ba8b2';showToast('Savimbi retirou-se. A habilidade está em recarga.');}}
+function updateAlly(dt){
+ if(!allyActive)return;
+ allyTimer-=dt;allyShotCooldown-=dt;
+ let target=null,best=999;
+ for(const e of enemies){if(!e.alive)continue;const d=savimbi.position.distanceTo(e.mesh.position);if(d<best){best=d;target=e;}}
+ if(target){
+  const dir=target.mesh.position.clone().sub(savimbi.position);dir.y=0;
+  if(best>7){dir.normalize();savimbi.position.addScaledVector(dir,dt*4.2);}
+  else if(allyShotCooldown<=0){
+   allyShotCooldown=.42;
+   const muzzle=savimbi.position.clone().add(new THREE.Vector3(0,1.42,0));
+   const aim=target.mesh.position.clone().add(new THREE.Vector3(0,1.15,0));
+   spawnTracer(muzzle,aim,0xffd18a);spawnImpact(aim);
+   target.hp-=1;target.hitFlash=.12;
+   target.barFill.scale.x=Math.max(.001,target.hp/target.maxHp);
+   target.barFill.position.x=-(1-target.hp/target.maxHp)*.42;
+   if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');}
+  }
+  savimbi.rotation.y=Math.atan2(-dir.x,-dir.z);
+ }else{
+  const follow=player.position.clone().add(new THREE.Vector3(1.5,0,1.5));savimbi.position.lerp(follow,dt*1.8);
+ }
+ if(allyTimer<=0){
+  allyActive=false;savimbi.visible=false;allyCooldown=24;ui.allyState.textContent='SAVIMBI · A RECUPERAR';ui.allyState.style.color='#9ba8b2';showToast('Savimbi retirou-se. A habilidade está em recarga.');
+  if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}
+ }
+}
 function updateEnemies(dt){
  if(!started||paused)return;
  for(const e of enemies){
