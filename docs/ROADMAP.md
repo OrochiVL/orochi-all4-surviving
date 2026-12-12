@@ -14,16 +14,19 @@ The published Three.js prototype is a technical sandbox. It proves basic browser
 - [ ] Lock character biographies and dialogue outlines.
 
 ## Phase 2 — Mission 01 vertical slice: O Regresso
-- [ ] New mission scene: secret reconstruction facility.
-- [ ] Orochi player controller and placeholder character.
-- [ ] Savimbi mentor dialogue and tutorial prompts.
-- [ ] Third-person free-follow camera.
-- [ ] Over-the-shoulder camera and camera toggle.
-- [ ] Combo meter and special-assist activation.
-- [ ] Savimbi temporary AI ally, cinematic entrance and duration/cooldown.
-- [ ] Mission objective and completion state.
-- [ ] Mobile control layout including camera and assist buttons.
+- [x] New mission scene: secret reconstruction facility (blockout only).
+- [x] Orochi player controller and placeholder character (temporary geometry).
+- [x] Savimbi mentor dialogue and tutorial prompts (initial implementation).
+- [x] Third-person free-follow camera.
+- [x] Over-the-shoulder camera and camera toggle.
+- [x] Combo meter and special-assist activation.
+- [x] Savimbi temporary AI ally, cinematic entrance and duration/cooldown (basic AI).
+- [x] Mission objective and completion state, including defeat/retry flow.
+- [x] Mobile control layout including camera and assist buttons.
 - [ ] Desktop/mobile browser test and performance pass.
+
+### Current implementation note — 12 December 2026
+Mission 01 now has a playable technical blockout with movement, two camera modes, camera-centred shooting, ammunition/reload, enemy wind-up attacks, dodge/invulnerability, combo-based Savimbi support, three optional evidence records, radar, mission completion and defeat/retry. This is not a production-ready vertical slice: art, animation, audio, level design, save/load, full dialogue, balance, accessibility and real desktop/mobile browser QA remain open.
 
 ## Phase 3 — Prologue cinematic
 - [ ] Parliament-inspired fictional environment blockout.
@@ -34,9 +37,9 @@ The published Three.js prototype is a technical sandbox. It proves basic browser
 
 ## Phase 4 — Narrative systems
 - [ ] Dialogue and branching choice framework.
-- [ ] Evidence collection with source metadata.
+- [x] Evidence collection with provisional source notes; evidence validation remains future work.
 - [ ] Map and mission selection.
-- [ ] Companion state and reputation.
+- [x] Basic companion follow/combat/cooldown state; reputation system remains future work.
 - [ ] Save/load progress.
 
 ## Phase 5 — Missions and environments
