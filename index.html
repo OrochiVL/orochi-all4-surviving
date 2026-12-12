@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090b0d">
+  <title>OROCHI: ALL 4 SURVIVING — Prototype</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="intro" class="overlay">
+    <div class="panel">
+      <p class="eyebrow">NEXA // REDE NEON // 2099</p>
+      <h1>OROCHI<span>:</span><br>ALL 4 SURVIVING</h1>
+      <p class="sub">LUANDA NÃO MORREU. FOI VENDIDA.</p>
+      <p class="description">O Mercado do Kinaxixi está sob controlo de um grupo armado. Encontra mantimentos, evita os patrulheiros e chega à saída. Cada bala conta.</p>
+      <button id="start">INICIAR MISSÃO</button>
+      <p class="small">Protótipo jogável · Capítulo 01: Rato de Bunker</p>
+    </div>
+  </div>
+  <div id="hud">
+    <div class="hud-top">
+      <div><span class="eyebrow">MISSÃO 01</span><strong>MERCADO DO KINAXIXI</strong></div>
+      <div class="hud-right"><span id="objective">ENCONTRA MANTIMENTOS</span><span id="ammo">MUNIÇÃO 06</span></div>
+    </div>
+    <div class="vitals"><span id="health"></span></div>
+    <div class="hud-bottom">
+      <div id="hint">WASD mover · R rato olhar · E interagir · F usar Fúria Neon</div>
+      <div id="status">OROCHI // NEXA-04</div>
+    </div>
+  </div>
+  <div id="message" class="message"></div>
+  <div id="mobile-controls">
+    <div id="stick"><div id="knob"></div></div>
+    <div class="mobile-actions"><button id="mobile-use">E</button><button id="mobile-attack">ATACAR</button><button id="mobile-rage">FÚRIA</button></div>
+  </div>
+  <div id="ending" class="overlay hidden">
+    <div class="panel">
+      <p class="eyebrow">REGISTO DE SOBREVIVÊNCIA</p>
+      <h2>AINDA ESTÁS AQUI.</h2>
+      <p id="ending-text">A saída está aberta. Mas Luanda ainda guarda os seus mortos.</p>
+      <button id="restart">RECOMEÇAR MISSÃO</button>
+    </div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
