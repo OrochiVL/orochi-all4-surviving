@@ -141,7 +141,7 @@ const evidenceRecords=[
  {title:'ARQUIVO CIVIL 07',body:'Registo ficcional: nomes e testemunhos foram cruzados sem consentimento documentado. A cadeia de custódia está incompleta.',x:8,z:-17},
  {title:'NOTA DE LABORATÓRIO',body:'Registo ficcional: a reconstrução não distingue memória, testemunho e facto histórico. É necessário verificar cada fonte.',x:-4,z:-26}
 ].map((record,index)=>{
- const group=new THREE.Group();group.position.set(record.x,.8,record.z);
+ const group=new THREE.Group();group.position.set(record.x,.8,record.z);group.visible=false;
  const core=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),new THREE.MeshStandardMaterial({color:0x69d9d2,emissive:0x176c70,emissiveIntensity:1.7,metalness:.35,roughness:.28}));
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,24),new THREE.MeshBasicMaterial({color:0xd8ad62,transparent:true,opacity:.8}));ring.rotation.x=Math.PI/2;group.add(core,ring);scene.add(group);
  return {...record,group,core,ring,collected:false,index};
@@ -149,6 +149,7 @@ const evidenceRecords=[
 function updateEvidenceHud(){if(ui.evidenceCount)ui.evidenceCount.textContent=evidenceCount+' / '+evidenceRecords.length;}
 function nearestEvidence(){
  let nearest=null,best=2.6;
+ if(!mentorIntroduced)return null;
  for(const record of evidenceRecords){if(record.collected)continue;const d=player.position.distanceTo(new THREE.Vector3(record.x,0,record.z));if(d<best){best=d;nearest=record;}}
  return nearest;
 }
@@ -204,7 +205,7 @@ function interact(){
   objective=1;mentorIntroduced=true;setObjective('Defende a instalação','Neutraliza as unidades de segurança. Recolhe os registos opcionais.');
   showToast('Terminal activo. A reconstrução começou.');consoleScreen.material=mat(0xe3b35c,.3);
   savimbi.visible=true;savimbi.position.set(1.8,0,-17.2);savimbi.rotation.y=Math.PI;cinematic=3.1;
-  ui.allyState.textContent='SAVIMBI · ACOMPANHA';ui.allyState.style.color='#e3bd75';
+  ui.allyState.textContent='SAVIMBI · ACOMPANHA';ui.allyState.style.color='#e3bd75';evidenceRecords.forEach(r=>r.group.visible=true);
   setTimeout(()=>{if(!completed)showToast('SAVIMBI: “Não confundas os registos com a verdade. Procura a origem de cada informação.”');},1700);
   return;
  }
@@ -305,7 +306,7 @@ function updateEnemies(dt){
  if(!started||paused||cinematic>0)return;
  for(const e of enemies){
   if(!e.alive)continue;
-  e.bar.quaternion.copy(camera.quaternion);
+  e.moving=false;e.bar.quaternion.copy(camera.quaternion);
   if(e.hitFlash>0)e.hitFlash-=dt;
   const toPlayer=player.position.clone().sub(e.mesh.position);toPlayer.y=0;
   const dist=toPlayer.length();
@@ -313,7 +314,7 @@ function updateEnemies(dt){
    const forward=toPlayer.clone().normalize();
    const side=new THREE.Vector3(-forward.z,0,forward.x).multiplyScalar(e.flankSign*.28);
    const move=forward.clone().add(side),next=e.mesh.position.clone().addScaledVector(move,dt*1.18);
-   if(!isBlocked(next.x,next.z,.48)){e.mesh.position.x=next.x;e.mesh.position.z=next.z;}else e.flankSign*=-1;
+   if(!isBlocked(next.x,next.z,.48)){e.mesh.position.x=next.x;e.mesh.position.z=next.z;e.moving=true;}else e.flankSign*=-1;
    e.mesh.rotation.y=Math.atan2(-forward.x,-forward.z);
   }
   if(dist<=3.05){e.attackWait-=dt;if(e.attackWait<=0&&e.windup<=0){e.windup=.62;e.telegraph.visible=true;showToast('Ataque inimigo! Esquiva ou ganha distância.');}}
@@ -398,7 +399,7 @@ function updatePrompt(){
  const can=!!record||terminal||canExit;ui.prompt.classList.toggle('hidden',!can);
  ui.prompt.textContent=record?'E · RECOLHER REGISTO':terminal?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';
 }
-function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(dodgeCooldown>0)dodgeCooldown=Math.max(0,dodgeCooldown-dt);if(invulnTimer>0)invulnTimer=Math.max(0,invulnTimer-dt);updateEvadeHud();if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · ACOMPANHA';showToast('Savimbi está pronto. Enche o combo para activar o apoio.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();for(const r of evidenceRecords)if(!r.collected){r.group.rotation.y+=dt*.65;r.group.position.y=.8+Math.sin(performance.now()*.002+r.index)*.09;}}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(dodgeCooldown>0)dodgeCooldown=Math.max(0,dodgeCooldown-dt);if(invulnTimer>0)invulnTimer=Math.max(0,invulnTimer-dt);updateEvadeHud();if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · ACOMPANHA';showToast('Savimbi está pronto. Enche o combo para activar o apoio.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();for(const r of evidenceRecords)if(!r.collected){r.group.rotation.y+=dt*.65;r.group.position.y=.8+Math.sin(performance.now()*.002+r.index)*.09;}}updateCamera(dt);if(savimbi.visible)animateCharacter(savimbi,allyActive,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,!!e.moving,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
 tick();
 
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));});
