@@ -41,7 +41,7 @@ for(let i=0;i<7;i++){box(2.2,1.4,1.5,darkMat,-13+(i%3)*3,.45,-24+Math.floor(i/3)
 box(5,.18,2,goldMat,0,.08,-27);
 const door=box(7,3.5,.3,darkMat,0,1.45,-32);
 const terminal= new THREE.Group(); terminal.position.set(0,0,-18);scene.add(terminal);
-box(1.2,1.5,.8,darkMat,0,.65,0).parent.remove; // keep geometry independent; create console group below
+// Terminal console is assembled from separate low-poly meshes below.
 const consoleBase=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.2,.9),darkMat);consoleBase.position.set(0,.55,-18);scene.add(consoleBase);
 const consoleScreen=new THREE.Mesh(new THREE.BoxGeometry(1.2,.72,.05),cyanMat);consoleScreen.position.set(0,1.35,-18.44);scene.add(consoleScreen);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.3,.035,8,48),goldMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.05,-18);scene.add(ring);
