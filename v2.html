@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="OROCHI: ALL 4 SURVIVING — Missão 01: O Regresso.">
+  <title>OROCHI: ALL 4 SURVIVING — Missão 01</title>
+  <link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+  <div id="game-shell">
+    <div id="scene" aria-label="Cena 3D do jogo"></div>
+    <div id="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="./index.html">OROCHI <span>ALL 4 SURVIVING</span></a>
+      <div class="mission-tag">ANGOLA // 2027 · MISSÃO 01</div>
+      <button id="pause-btn" class="icon-btn" aria-label="Pausar jogo">Ⅱ</button>
+    </header>
+
+    <section id="menu-screen" class="screen">
+      <div class="menu-copy">
+        <p class="eyebrow">UMA HISTÓRIA ALTERNATIVA DE ANGOLA</p>
+        <h1>O REGRESSO</h1>
+        <p class="lead">Há memórias que não podem ser enterradas.</p>
+        <p class="menu-note">Missão 01 · Instalação de Reconstrução</p>
+        <button id="start-btn" class="primary-btn">INICIAR MISSÃO <span>→</span></button>
+        <p class="controls-hint">WASD mover · rato olhar · E interagir · Espaço atacar · C mudar câmara</p>
+      </div>
+      <div class="menu-mark">01<span>/07</span></div>
+    </section>
+
+    <section id="briefing-screen" class="screen hidden">
+      <div class="briefing-card">
+        <p class="eyebrow">REGISTO DE OPERAÇÃO // 001</p>
+        <h2>O REGRESSO</h2>
+        <p>Uma instalação subterrânea, isolada nos arredores de Luanda. Orochi procura respostas num arquivo que oficialmente nunca existiu.</p>
+        <p class="briefing-objective"><strong>OBJECTIVO:</strong> Explora o laboratório e descobre o que está por detrás do projecto de reconstrução.</p>
+        <button id="briefing-continue" class="primary-btn">ENTRAR NA INSTALAÇÃO →</button>
+      </div>
+    </section>
+
+    <section id="hud" class="hidden">
+      <div class="objective-panel"><span class="eyebrow">OBJECTIVO ACTUAL</span><strong id="objective-text">Investiga a instalação</strong><small id="objective-sub">Encontra o terminal de arquivo.</small></div>
+      <div class="status-panel">
+        <div class="status-line"><span>OROCHI</span><span id="health-label">100%</span></div>
+        <div class="meter"><i id="health-fill"></i></div>
+        <div class="status-line combo-line"><span>COMBO</span><span id="combo-label">0 / 100</span></div>
+        <div class="meter combo-meter"><i id="combo-fill"></i></div>
+        <div class="ally-state" id="ally-state">SAVIMBI · INACTIVO</div>
+      </div>
+      <div class="hud-actions">
+        <button id="camera-btn" class="hud-btn">CÂMARA <b>G</b></button>
+        <button id="ally-btn" class="hud-btn ally-button" disabled>CHAMAR SAVIMBI <b>F</b></button>
+      </div>
+      <div id="interaction-prompt" class="interaction-prompt hidden">E · INTERAGIR</div>
+      <div id="toast" class="toast hidden"></div>
+    </section>
+
+    <div id="crosshair" class="hidden">+</div>
+    <div id="mobile-controls" class="hidden">
+      <div id="joystick-zone"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
+      <div class="mobile-actions">
+        <button id="mobile-interact" class="touch-btn">E</button>
+        <button id="mobile-attack" class="touch-btn attack">ATQ</button>
+        <button id="mobile-ally" class="touch-btn ally-touch" disabled> SAVIMBI </button>
+        <button id="mobile-camera" class="touch-btn">CAM</button>
+      </div>
+    </div>
+
+    <section id="pause-screen" class="screen hidden">
+      <div class="briefing-card compact">
+        <p class="eyebrow">OPERAÇÃO SUSPENSA</p><h2>PAUSA</h2>
+        <button id="resume-btn" class="primary-btn">CONTINUAR</button>
+        <button id="restart-btn" class="secondary-btn">REINICIAR MISSÃO</button>
+      </div>
+    </section>
+    <section id="complete-screen" class="screen hidden">
+      <div class="briefing-card">
+        <p class="eyebrow">MISSÃO CONCLUÍDA</p><h2>O ARQUIVO FOI ABERTO</h2>
+        <p>O passado acaba de entrar no presente. A próxima pista aponta para Luanda.</p>
+        <button id="replay-btn" class="primary-btn">JOGAR NOVAMENTE</button>
+      </div>
+    </section>
+    <footer class="footer-note">PROTÓTIPO DE DESENVOLVIMENTO · PERSONAGENS VISUAIS TEMPORÁRIOS</footer>
+  </div>
+  <script type="module" src="./v2.js"></script>
+</body>
+</html>
