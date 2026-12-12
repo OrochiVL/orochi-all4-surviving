@@ -302,7 +302,7 @@ function updatePlayer(dt){
  const step=dir.clone().multiplyScalar(dt*5.2),nextX=clamp(player.position.x+step.x,-16,16),nextZ=clamp(player.position.z+step.z,-31,10);
  if(!isBlocked(nextX,player.position.z))player.position.x=nextX;
  if(!isBlocked(player.position.x,nextZ))player.position.z=nextZ;
- if(dir.lengthSq()>.01)player.rotation.y=Math.atan2(-dir.x,-dir.z);
+ player.rotation.y=yaw;
  animateCharacter(player,dir.lengthSq()>.01,dt);
 }
 function updateCamera(dt){let desired;if(cinematic>0){cinematic-=dt;const target=savimbi.position.clone().add(new THREE.Vector3(0,1.2,0));desired=savimbi.position.clone().add(new THREE.Vector3(0,3,6));camera.position.lerp(desired,dt*2.5);camera.lookAt(target);return;}const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));
