@@ -254,7 +254,7 @@ function updateAlly(dt){
    target.hp-=1;target.hitFlash=.12;
    target.barFill.scale.x=Math.max(.001,target.hp/target.maxHp);
    target.barFill.position.x=-(1-target.hp/target.maxHp)*.42;
-   if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}}
+   if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');if(enemies.every(e=>!e.alive)&&objective===1){objective=2;door.visible=false;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}}
   }
   savimbi.rotation.y=Math.atan2(-dir.x,-dir.z);
  }else{
@@ -262,7 +262,7 @@ function updateAlly(dt){
  }
  if(allyTimer<=0){
   allyActive=false;savimbi.visible=mentorIntroduced;allyCooldown=24;ui.allyState.textContent='SAVIMBI · ACOMPANHA';ui.allyState.style.color='#9ba8b2';showToast('Savimbi retirou-se. A habilidade está em recarga.');
-  if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}
+  if(enemies.every(e=>!e.alive)&&objective===1){objective=2;door.visible=false;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}
  }
 }
 function updateMentorFollow(dt){
