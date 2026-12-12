@@ -34,24 +34,23 @@ The opening Parliament sequence is a prologue showing the final chapter's crisis
 2. Open `http://localhost:8000`.
 3. A modern browser and Internet access are required for the current Three.js CDN import.
 
-## Current prototype controls
+## Mission 01 prototype controls
 Desktop:
 - WASD: move
 - Mouse: look around
-- E: interact
+- E: interact with the terminal, optional archive records and exit
 - Space: fire
 - Shift: dodge with brief invulnerability (2.6-second cooldown)
 - R: reload (24-round magazine, 96 reserve)
-- E: interact with the terminal, optional archive records and exit
 - F: call Savimbi when combo is full
 - G or C: switch camera
 
 Mobile:
 - Virtual joystick: move
 - Drag the right side of the game view: look around
-- On-screen buttons: interact, fire, reload, camera and Savimbi assist
+- On-screen buttons: interact, fire, reload, dodge, camera and Savimbi assist
 
-These controls describe the legacy sandbox and will be updated as the Angola vertical slice is implemented.
+The three optional archive records unlock after activating the terminal. They are fictional story clues, not real historical documents. The dodge is a short evasive dash with brief invulnerability and a cooldown.
 
 ## Production principles
 - Preserve a deployable main branch.
