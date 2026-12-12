@@ -3,7 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $ = id => document.getElementById(id);
 const ui = {
   menu:$('menu-screen'), briefing:$('briefing-screen'), hud:$('hud'), pause:$('pause-screen'),
-  complete:$('complete-screen'), mobile:$('mobile-controls'), objective:$('objective-text'),
+  complete:$('complete-screen'), gameover:$('gameover-screen'), mobile:$('mobile-controls'), objective:$('objective-text'),
   sub:$('objective-sub'), prompt:$('interaction-prompt'), toast:$('toast'), combo:$('combo-fill'),
   comboLabel:$('combo-label'), health:$('health-fill'), healthLabel:$('health-label'), ammoLabel:$('ammo-label'),
   allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair'), radar:$('radar-map'), evadeFill:$('evade-fill'), evadeLabel:$('evade-label'), evidenceCount:$('evidence-count')
@@ -190,7 +190,7 @@ function showToast(message){ui.toast.textContent=message;ui.toast.classList.remo
 function setObjective(title,sub){ui.objective.textContent=title;ui.sub.textContent=sub;}
 function setCombo(v){combo=clamp(v,0,100);ui.combo.style.width=combo+'%';ui.comboLabel.textContent=Math.round(combo)+' / 100';const ready=combo>=100&&!allyActive&&allyCooldown<=0;ui.ally.disabled=!ready;ui.mobileAlly.disabled=!ready;if(ready)ui.allyState.textContent='SAVIMBI · PODER DISPONÍVEL';else if(!allyActive&&mentorIntroduced&&allyCooldown<=0)ui.allyState.textContent='SAVIMBI · ACOMPANHA';}
 function updateHealth(){ui.health.style.width=health+'%';ui.healthLabel.textContent=Math.round(health)+'%';}
-function setScreen(which){[ui.menu,ui.briefing,ui.pause,ui.complete].forEach(s=>s.classList.add('hidden'));if(which)which.classList.remove('hidden');}
+function setScreen(which){[ui.menu,ui.briefing,ui.pause,ui.complete,ui.gameover].forEach(s=>s.classList.add('hidden'));if(which)which.classList.remove('hidden');}
 function startGame(){setScreen(ui.briefing);}
 function enterGame(){initAudio();started=true;paused=false;setScreen(null);ui.hud.classList.remove('hidden');ui.crosshair.classList.remove('hidden');if(isTouch)ui.mobile.classList.remove('hidden');showToast('Instalação localizada. Investiga o terminal.');renderer.domElement.requestPointerLock?.();clock.start();}
 function pauseGame(){if(!started||completed)return;paused=true;document.exitPointerLock?.();setScreen(ui.pause);}
@@ -326,7 +326,7 @@ function updateEnemies(dt){
     if(range<3.25&&!allyActive&&invulnTimer<=0){
      health=clamp(health-12,0,100);updateHealth();playTone(115,52,.2,'square',.05);
      $('game-shell').classList.add('damage-hit');setTimeout(()=>$('game-shell').classList.remove('damage-hit'),180);
-     if(health<=0){health=55;player.position.set(0,0,5);showToast('Orochi foi forçado a recuar. Recuperou parcialmente.');updateHealth();}
+     if(health<=0){health=0;updateHealth();started=false;document.exitPointerLock?.();ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');setScreen(ui.gameover);return;}
      else showToast('Foste atingido. Usa Shift para esquivar.');
     }else if(range<3.25&&allyActive)showToast('Savimbi interceptou o ataque inimigo.');
    }
@@ -421,7 +421,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
 function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
 renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 $('start-btn').addEventListener('click',startGame);$('briefing-continue').addEventListener('click',enterGame);
-$('pause-btn').addEventListener('click',()=>{if(started&&!paused)pauseGame();});$('resume-btn').addEventListener('click',resumeGame);$('restart-btn').addEventListener('click',resetGame);$('replay-btn').addEventListener('click',resetGame);
+$('pause-btn').addEventListener('click',()=>{if(started&&!paused)pauseGame();});$('retry-btn').addEventListener('click',resetGame);$('resume-btn').addEventListener('click',resumeGame);$('restart-btn').addEventListener('click',resetGame);$('replay-btn').addEventListener('click',resetGame);
 $('camera-btn').addEventListener('click',toggleCamera);$('ally-btn').addEventListener('click',callSavimbi);$('reload-btn').addEventListener('click',reloadWeapon);
 $('mobile-interact').addEventListener('pointerdown',e=>{e.preventDefault();interact();});$('mobile-attack').addEventListener('pointerdown',e=>{e.preventDefault();attack();});$('mobile-ally').addEventListener('pointerdown',e=>{e.preventDefault();callSavimbi();});$('mobile-camera').addEventListener('pointerdown',e=>{e.preventDefault();toggleCamera();});$('mobile-reload').addEventListener('pointerdown',e=>{e.preventDefault();reloadWeapon();});$('mobile-dodge').addEventListener('pointerdown',e=>{e.preventDefault();startDodge();});
 const zone=$('joystick-zone'),knob=$('joystick-knob');let joyPointer=null,joyCenter=null;
