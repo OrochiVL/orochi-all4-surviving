@@ -98,7 +98,7 @@ function character(color,accent,role='operative'){
  const muzzleFlash=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffd58a}));
  muzzleFlash.position.set(0,.02,-1.08);muzzleFlash.visible=false;rifle.add(muzzleFlash);
  const muzzleLight=new THREE.PointLight(0xffa94f,0,3);muzzleLight.position.copy(muzzleFlash.position);rifle.add(muzzleLight);
- g.userData={armPivots,legPivots,torso,head,rifle,muzzleFlash,muzzleLight,recoil:0,walkPhase:Math.random()*5};return g;
+ g.userData={armPivots,legPivots,torso,head,rifle,muzzleFlash,muzzleLight,armor,recoil:0,walkPhase:Math.random()*5};return g;
 }
 const player=character(0x1b2734,0x8d6d46,'hero');player.position.set(0,0,5);scene.add(player);
 const savimbi=character(0x353d35,0xb68a4d,'mentor');savimbi.scale.set(1.1,1.1,1.1);savimbi.visible=false;scene.add(savimbi);
@@ -234,6 +234,7 @@ function reloadWeapon(){
  if(!started||paused||completed||cinematic>0||reloadTimer>0||ammo>=24||reserveAmmo<=0)return;
  reloadTimer=1.25;showToast('A recarregar...');
 }
+const aimRaycaster=new THREE.Raycaster();
 function attack(){
  if(!started||paused||completed||cinematic>0||attackCooldown>0||reloadTimer>0)return;
  if(ammo<=0){showToast('Carregador vazio. Prime R para recarregar.');playTone(170,110,.09,'square',.025);return;}
@@ -241,22 +242,21 @@ function attack(){
  attackCooldown=.24;
  player.userData.recoil=.12;player.userData.muzzleFlash.visible=true;player.userData.muzzleLight.intensity=3;
  const origin=player.position.clone().add(new THREE.Vector3(0,1.42,0));
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
- const end=origin.clone().addScaledVector(forward,22);
- let target=null,targetAlong=22;
- for(const e of enemies){
-  if(!e.alive)continue;
-  const to=e.mesh.position.clone().add(new THREE.Vector3(0,1.15,0)).sub(origin);
-  const along=to.dot(forward);if(along<0||along>22)continue;
-  const closest=origin.clone().addScaledVector(forward,along);
-  const miss=to.sub(closest).length();
-  if(miss<.9&&along<targetAlong){target=e;targetAlong=along;}
+ camera.updateMatrixWorld();
+ aimRaycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+ const ray=aimRaycaster.ray;
+ const end=origin.clone().addScaledVector(ray.direction,26);
+ let target=null,hitPoint=end,nearest=26;
+ for(const enemy of enemies){
+  if(!enemy.alive)continue;
+  const hits=aimRaycaster.intersectObjects(enemy.mesh.children,true);
+  const hit=hits.find(item=>item.distance>0&&item.distance<nearest);
+  if(hit){target=enemy;nearest=hit.distance;hitPoint=hit.point.clone();}
  }
  if(target){
   playTone(520,260,.08,'triangle',.04);
-  const point=target.mesh.position.clone().add(new THREE.Vector3(0,1.15,0));
-  spawnTracer(origin,point);spawnImpact(point);target.hp--;target.hitFlash=.12;
-  target.mesh.position.addScaledVector(forward,-.18);
+  spawnTracer(origin,hitPoint);spawnImpact(hitPoint);target.hp--;target.hitFlash=.18;
+  target.mesh.position.addScaledVector(ray.direction,-.16);
   setCombo(combo+16);
   target.barFill.scale.x=Math.max(.001,target.hp/target.maxHp);
   target.barFill.position.x=-(1-target.hp/target.maxHp)*.42;
@@ -265,7 +265,7 @@ function attack(){
  }else{
   spawnTracer(origin,end,0x9fc7d5);
  }
- if(enemies.every(e=>!e.alive)&&objective===1){objective=2;door.visible=false;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');showToast('Área segura. A saída foi desbloqueada.');}
+ if(enemies.every(enemy=>!enemy.alive)&&objective===1){objective=2;door.visible=false;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');showToast('Área segura. A saída foi desbloqueada.');}
 }
 function callSavimbi(){if(combo<100||allyActive||allyCooldown>0||cinematic>0)return;playTone(95,420,.65,'sawtooth',.07);allyActive=true;allyTimer=18;combo=0;setCombo(0);cinematic=2.5;savimbi.visible=true;savimbi.position.copy(player.position).add(new THREE.Vector3(0,0,3));ui.allyState.textContent='SAVIMBI · EM COMBATE';ui.allyState.style.color='#e3bd75';showToast('SAVIMBI: “Estou aqui. Avança, não pares!”');}
 function updateAlly(dt){
@@ -307,7 +307,7 @@ function updateEnemies(dt){
  for(const e of enemies){
   if(!e.alive)continue;
   e.moving=false;e.bar.quaternion.copy(camera.quaternion);
-  if(e.hitFlash>0)e.hitFlash-=dt;
+  if(e.hitFlash>0){e.hitFlash=Math.max(0,e.hitFlash-dt);e.mesh.userData.armor.emissive.setHex(0xff5038);e.mesh.userData.armor.emissiveIntensity=1.35;}else{e.mesh.userData.armor.emissive.setHex(0x000000);e.mesh.userData.armor.emissiveIntensity=0;}
   const toPlayer=player.position.clone().sub(e.mesh.position);toPlayer.y=0;
   const dist=toPlayer.length();
   if(e.windup<=0&&dist>2.35&&dist<20){
