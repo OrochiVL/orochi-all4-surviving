@@ -24,6 +24,9 @@ The published Three.js prototype is a technical sandbox. It proves basic browser
 - [x] Mission objective and completion state, including defeat/retry flow.
 - [x] Mobile control layout including camera and assist buttons.
 - [ ] Desktop/mobile browser test and performance pass.
+- [x] Distinct enemy archetypes: fast rusher, ranged marksman, heavy attacker and standard guard.
+- [x] Threat count and role-specific radar markers.
+- [x] Companion protection limited to Savimbi's nearby combat presence.
 
 ### Current implementation note — 12 December 2026
 Mission 01 now has a playable technical blockout with movement, two camera modes, camera-centred shooting, ammunition/reload, enemy wind-up attacks, dodge/invulnerability, combo-based Savimbi support, three optional evidence records, radar, mission completion and defeat/retry. This is not a production-ready vertical slice: art, animation, audio, level design, save/load, full dialogue, balance, accessibility and real desktop/mobile browser QA remain open.
