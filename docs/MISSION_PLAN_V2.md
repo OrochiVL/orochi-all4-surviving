@@ -5,7 +5,7 @@ This document turns the story bible into production tasks. Mission locations are
 
 ## Prologue — The Last Day
 **Purpose:** establish the mystery and the final-stakes frame.
-**Playable status:** cinematic, not a combat tutorial.
+**Playable status:** planned; not yet implemented in the browser build.
 **Environment:** National Assembly-inspired chamber, corridors and evacuation area.
 **Sequence:** formal meeting ambience → Orochi enters masked → identity reveal → emergency and evacuation → freeze-frame → title → main menu.
 **Required assets:** chamber blockout, podium, seating, character silhouettes, Orochi mask, cinematic camera rails, sound design, menu overlay.
@@ -35,7 +35,9 @@ This document turns the story bible into production tasks. Mission locations are
 - Mobile and desktop both expose the same ability.
 - The sequence ends with a distinctive sound cue and camera return.
 
-**Acceptance criteria:** tutorial is completable on keyboard/mouse and touch; player understands both camera modes; Savimbi's assist can be activated, lasts for its configured duration and returns control correctly; mission completion is saved locally in the prototype.
+**Current prototype implementation:** terminal interaction; first Savimbi reveal as a persistent following mentor; third-person and over-shoulder cameras; keyboard and touch movement/look; hitscan weapon with muzzle flash, recoil, ammo and reload; enemies with health bars and telegraphed attacks; temporary Savimbi ranged-combat assist; collision against selected cover props; exit unlock and local completion flag.
+
+**Known gaps before this mission can be called finished:** authored character models and rigs, professional animations, actual voice and sound assets, full cinematic staging, richer level geometry and collision coverage, proper navigation/map, save/load progression UI, balancing and full desktop/mobile browser QA. The current prototype is a mechanics test, not a release-ready mission.
 
 ## Mission 02 — Luanda Não Esquece
 **Environment:** composite urban district inspired by Luanda.
