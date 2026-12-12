@@ -1,67 +1,77 @@
 # OROCHI: ALL 4 SURVIVING — Game Design Document
+Version 2.0 — 12 December 2026
 
-## 1. Visão
-Jogo de acção, aventura e sobrevivência em terceira pessoa, passado numa Luanda distópica em 2099. A experiência privilegia tensão, escassez, consequências e relações humanas. O jogador não é um herói invencível.
+## 1. Vision
+Third-person action-adventure and political thriller set in an alternate-history Angola, with a 2027 narrative horizon. Orochi reconstructs Jonas Savimbi and the two travel through a politically tense country, confronting memory, power, accountability and the cost of changing the future.
 
-## 2. Plataformas e público
-- Plataforma principal: navegador Web moderno.
-- Dispositivos: computador e telemóvel.
-- Experiência preparada para transmissão por streamers.
-- Acesso online significa distribuição e sessões através da Web; multiplayer e participação da audiência são funcionalidades futuras, não estão implícitas no protótipo.
+The game is fictional. Documented history, public records, testimony and invented events must be clearly distinguished.
 
-## 3. Pilares
-1. Sobrevivência: munição, recursos, ferimentos e risco.
-2. Escolhas: acções alteram confiança, reputação e consequências.
-3. Personagens: Orochi, Kira, Dario e Luna têm agência e conflitos próprios.
-4. Lugar: Luanda é cenário narrativo, não decoração genérica.
-5. Custo do poder: NEXA-04 oferece vantagem com consequências permanentes.
+## 2. Platforms
+- Primary delivery: browser game.
+- Targets: desktop, iOS and Android browsers.
+- Streamer-friendly design is a product goal.
+- Multiplayer, audience participation and Twitch/YouTube integrations are future phases, not current features.
 
-## 4. Cânone
-- Ano: 2099.
-- A NEXA criou a Rede NEON para gerir infra-estruturas essenciais.
-- A purga foi uma decisão humana e corporativa, não uma revolta espontânea de IA.
-- A Diretoria é composta por sete homens.
-- MÃE NEON é uma interface de voz usada pela Diretoria.
-- Dario morre no Ato 3; a memória e a pistola permanecem com Luna.
-- O título ALL 4 SURVIVING representa memória e legado, não a sobrevivência física de todos.
+## 3. Camera and controls
+- Default: third-person free-follow camera for exploration.
+- Alternate: close over-the-shoulder camera for aiming and confined spaces.
+- A dedicated camera toggle must work on keyboard and touch.
+- Mobile HUD: virtual movement stick, interaction, attack, special assist and camera toggle.
+- Desktop: WASD, mouse look, interaction, attack, special assist and camera toggle.
+- Controls must be remappable in a later accessibility pass.
 
-## 5. Personagens
-- Orochi: protagonista, ex-operador NEXA, implante NEXA-04.
-- Kira: ex-engenheira, invasão de drones com custo de memória.
-- Dario: ex-polícia de choque, exoesqueleto e culpa.
-- Luna: interface humana da Rede NEON, comunicação escrita e ligação central ao conflito.
+## 4. Core pillars
+1. Angolan identity: environments, language, music and lived experience are researched and represented with care.
+2. Historical memory: the player encounters multiple perspectives and evidence.
+3. Agency: choices affect trust, evidence and endings.
+4. Action: responsive third-person movement, combat, combos and cinematic ally assist.
+5. Accessibility: usable on mobile browsers and medium-spec computers.
 
-## 6. Estrutura narrativa
-- Ato 1 — Rato de Bunker: exploração, stealth, escassez no Mercado do Kinaxixi.
-- Ato 2 — A Traição: acordo de Kira, quebra de confiança.
-- Ato 3 — A Queda de Dario: confronto com General Raiva e sacrifício de Dario.
-- Ato 4 — A Escolha Suja: infiltração e decisão sobre Luna.
-- Ato 5 — ALL 4 SURVIVING: mentira à Diretoria, sobrecarga do implante e fuga.
-- Final secreto: gravação do irmão de Orochi se o jogador não matar civis.
+## 5. Characters
+- Orochi: playable protagonist.
+- Jonas Savimbi: alternate-history reconstruction; mentor, map guide, adviser and powerful combo-triggered combat assist.
+- Kira, Dario and Luna: fictional allies with distinct expertise and story arcs.
+- Historical and contemporary public figures: use only in historically grounded or explicitly fictionalised scenes subject to legal review and likeness permissions.
+- Direct-action boss enemies and invented criminal conduct should use fictional composite characters, not real people.
 
-## 7. Sistemas
-- Câmara próxima por cima do ombro.
-- Combate pesado, recuo e munição limitada.
-- Stealth e detecção.
-- Companheiros com capacidades e limites.
-- Fúria Neon: benefício temporário com custo físico.
-- Sanidade: violência contra civis altera som, imagem e finais.
-- Reputação/memória: NPCs recordam roubo, ajuda e violência.
-- Bosses simbólicos: Medo, Raiva, Tristeza e Orgulho.
+## 6. Narrative structure
+- Prologue — The Last Day: fictional Parliament scene, Orochi reveal, emergency evacuation, freeze-frame and menu. This depicts the final chapter's opening.
+- Mission 01 — O Regresso: Savimbi's reconstruction and tutorial.
+- Mission 02 — Luanda Não Esquece: allies and urban exploration.
+- Mission 03 — Os Arquivos do Poder: archives, historical evidence and contested memory.
+- Mission 04 — A Rede: fictional corporate and political influence network.
+- Mission 05 — Para Além da Capital: provincial stories.
+- Mission 06 — O Sistema: institutional infiltration and choices.
+- Mission 07 — A Sucessão: 2027 political-media storyline.
+- Final Mission — O Presidente: return to the prologue and resolve earlier choices.
 
-## 8. Streaming e comunidade
-Objectivo de produto: o jogo deve ser fácil de abrir e transmitir em directo.
-Futuras funcionalidades propostas:
-- modo streamer sem notificações privadas e com HUD configurável;
-- eventos opcionais controlados pelo streamer;
-- votação da audiência para dilemas não críticos;
-- integração Twitch/YouTube apenas após consentimento e autenticação segura;
-- comandos de audiência limitados, para não destruir a experiência narrativa;
-- modo espectador e partilha de resultados.
-Nenhuma integração deve expor tokens de canal no cliente.
+See docs/STORY_BIBLE_V2.md and docs/MISSION_PLAN_V2.md.
 
-## 9. Modelo de negócio
-Não definido no roteiro. Recomendação de produção: primeiro validar jogo e audiência; não introduzir vantagens pagas que alterem combate ou escolhas.
+## 7. Savimbi assist system
+- Successful combat actions build a combo meter.
+- Full meter enables a special assist.
+- Activation triggers a short cinematic entrance.
+- Savimbi joins as a temporary AI ally and is intentionally very powerful and difficult to defeat.
+- Assist has a defined duration, cooldown and clear visual/audio feedback.
+- Player retains control of Orochi and remains responsible for objectives.
 
-## 10. Limites do protótipo actual
-O protótipo actual cobre apenas uma pequena área jogável do Ato 1. Não representa a qualidade final, a totalidade do roteiro nem as funcionalidades online sociais.
+## 8. Technical baseline
+The current Three.js prototype is retained as a technical foundation, not as the new story canon. Its old Kinaxixi/NEXA mission is a legacy sandbox and must be replaced gradually through a new vertical slice. Do not delete working controls or deployment configuration without testing.
+
+## 9. Streaming and online roadmap
+Future options:
+- streamer-safe HUD and privacy mode;
+- optional audience votes for non-critical choices;
+- secure OAuth integration for supported streaming platforms;
+- server-side session state and moderation;
+- cloud saves and player accounts.
+
+Never expose OAuth secrets or private tokens in browser code.
+
+## 10. Production constraints
+- Build and test in small increments.
+- Keep the main branch deployable.
+- Record meaningful commits.
+- Test desktop and touch controls after every input/camera change.
+- Do not present fictional allegations as facts.
+- Obtain rights/permissions for likenesses, voice, archival photographs, music and trademarks before commercial release.
