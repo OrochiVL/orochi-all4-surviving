@@ -6,7 +6,7 @@ const ui = {
   complete:$('complete-screen'), mobile:$('mobile-controls'), objective:$('objective-text'),
   sub:$('objective-sub'), prompt:$('interaction-prompt'), toast:$('toast'), combo:$('combo-fill'),
   comboLabel:$('combo-label'), health:$('health-fill'), healthLabel:$('health-label'), ammoLabel:$('ammo-label'),
-  allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair'), radar:$('radar-map'), evadeFill:$('evade-fill'), evadeLabel:$('evade-label')
+  allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair'), radar:$('radar-map'), evadeFill:$('evade-fill'), evadeLabel:$('evade-label'), evidenceCount:$('evidence-count')
 };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const sceneHost = $('scene');
@@ -136,6 +136,30 @@ function addFacilityDetails(){
  const sign=addTextSprite('SECTOR 04  //  ACESSO RESTRITO');sign.position.set(-9,3.05,-7);sign.scale.set(5.2,.8,1);scene.add(sign);
 }
 addFacilityDetails();
+const evidenceRecords=[
+ {title:'PROTOCOLO MUXIMA',body:'Registo ficcional: o projecto procurava reconstruir memórias a partir de arquivos fragmentados. A origem dos dados não está validada.',x:-8,z:-8},
+ {title:'ARQUIVO CIVIL 07',body:'Registo ficcional: nomes e testemunhos foram cruzados sem consentimento documentado. A cadeia de custódia está incompleta.',x:8,z:-17},
+ {title:'NOTA DE LABORATÓRIO',body:'Registo ficcional: a reconstrução não distingue memória, testemunho e facto histórico. É necessário verificar cada fonte.',x:-4,z:-26}
+].map((record,index)=>{
+ const group=new THREE.Group();group.position.set(record.x,.8,record.z);
+ const core=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),new THREE.MeshStandardMaterial({color:0x69d9d2,emissive:0x176c70,emissiveIntensity:1.7,metalness:.35,roughness:.28}));
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,6,24),new THREE.MeshBasicMaterial({color:0xd8ad62,transparent:true,opacity:.8}));ring.rotation.x=Math.PI/2;group.add(core,ring);scene.add(group);
+ return {...record,group,core,ring,collected:false,index};
+});
+function updateEvidenceHud(){if(ui.evidenceCount)ui.evidenceCount.textContent=evidenceCount+' / '+evidenceRecords.length;}
+function nearestEvidence(){
+ let nearest=null,best=2.6;
+ for(const record of evidenceRecords){if(record.collected)continue;const d=player.position.distanceTo(new THREE.Vector3(record.x,0,record.z));if(d<best){best=d;nearest=record;}}
+ return nearest;
+}
+function collectEvidence(record){
+ if(!record||record.collected)return;
+ record.collected=true;evidenceCount++;record.group.visible=false;updateEvidenceHud();
+ showToast(record.title+' — '+record.body);
+ setCombo(combo+10);
+ if(evidenceCount===evidenceRecords.length)showToast('Todos os registos opcionais foram recolhidos. A origem dos dados continua por confirmar.');
+}
+
 const dustCount=180,dustPositions=new Float32Array(dustCount*3);
 for(let i=0;i<dustCount;i++){dustPositions[i*3]=(Math.random()-.5)*32;dustPositions[i*3+1]=Math.random()*3.8;dustPositions[i*3+2]=Math.random()*42-31;}
 const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
@@ -146,7 +170,7 @@ const terminalLabel=addTextSprite('TERMINAL DE ARQUIVO');terminalLabel.position.
 const exitLabel=addTextSprite('SAÍDA DE SERVIÇO');exitLabel.position.set(0,2.5,-30);scene.add(exitLabel);
 
 let started=false,paused=false,completed=false,health=100,combo=0,cameraMode=0,objective=0,allyActive=false,mentorIntroduced=false,allyTimer=0,allyCooldown=0,attackCooldown=0,toastTimer=0,ammo=24,reserveAmmo=96,reloadTimer=0,audioCtx=null;
-let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0,allyShotCooldown=0,lookPointer=null,lastLookX=0,lastLookY=0,dodgeTimer=0,dodgeCooldown=0,invulnTimer=0,dodgeDir=new THREE.Vector3();
+let yaw=0,pitch=.12,moveX=0,moveZ=0,keys={},lastTime=0,cinematic=0,allyShotCooldown=0,lookPointer=null,lastLookX=0,lastLookY=0,dodgeTimer=0,dodgeCooldown=0,invulnTimer=0,dodgeDir=new THREE.Vector3(),evidenceCount=0;
 const clock=new THREE.Clock();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function initAudio(){
@@ -172,21 +196,25 @@ function pauseGame(){if(!started||completed)return;paused=true;document.exitPoin
 function resumeGame(){paused=false;setScreen(null);if(!isTouch)renderer.domElement.requestPointerLock?.();clock.getDelta();}
 function resetGame(){location.reload();}
 function interact(){
- if(!started||paused||completed)return;
+ if(!started||paused||completed||cinematic>0)return;
+ const record=nearestEvidence();
+ if(record){collectEvidence(record);return;}
  const dist=player.position.distanceTo(new THREE.Vector3(0,0,-18));
  if(objective===0&&dist<3.2){
-  objective=1;mentorIntroduced=true;setObjective('Defende a instalação','Neutraliza as unidades de segurança e protege o arquivo.');
+  objective=1;mentorIntroduced=true;setObjective('Defende a instalação','Neutraliza as unidades de segurança. Recolhe os registos opcionais.');
   showToast('Terminal activo. A reconstrução começou.');consoleScreen.material=mat(0xe3b35c,.3);
   savimbi.visible=true;savimbi.position.set(1.8,0,-17.2);savimbi.rotation.y=Math.PI;cinematic=3.1;
   ui.allyState.textContent='SAVIMBI · ACOMPANHA';ui.allyState.style.color='#e3bd75';
-  setTimeout(()=>{if(!completed){showToast('SAVIMBI: “O arquivo abriu. Agora tens de sobreviver para conhecer a verdade.”');}},1700);
+  setTimeout(()=>{if(!completed)showToast('SAVIMBI: “Não confundas os registos com a verdade. Procura a origem de cada informação.”');},1700);
   return;
  }
  const exitDist=player.position.distanceTo(new THREE.Vector3(0,0,-30));
  if(objective>=2&&exitDist<3.5&&enemies.every(e=>!e.alive)){
-  completed=true;try{localStorage.setItem('orochi_mission_01_complete','true');}catch{}setScreen(ui.complete);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');return;
+  completed=true;
+  try{localStorage.setItem('orochi_mission_01_complete','true');localStorage.setItem('orochi_mission_01_evidence',String(evidenceCount));}catch{}
+  setScreen(ui.complete);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');return;
  }
- showToast('Aproxima-te do terminal ou da saída indicada.');
+ showToast('Aproxima-te de um registo, do terminal ou da saída indicada.');
 }
 const combatEffects=[];
 function spawnTracer(start,end,color=0xffd18a){
@@ -357,14 +385,20 @@ function updateRadar(){
  const terminalPoint=point(0,-18),exitPoint=point(0,-30);
  const goal=objective===0?terminalPoint:objective>=2?exitPoint:null;
  if(goal){const p=point(player.position.x,player.position.z);ctx.strokeStyle='rgba(216,173,98,.65)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(goal.x,goal.y);ctx.stroke();ctx.setLineDash([]);}
- ctx.fillStyle='#d8ad62';ctx.fillRect(terminalPoint.x-3,terminalPoint.y-3,6,6);
+ ctx.fillStyle='#d8ad62';ctx.fillRect(terminalPoint.x-3,terminalPoint.y-3,6,6);for(const r of evidenceRecords){if(r.collected)continue;const ep=point(r.x,r.z);ctx.fillStyle='#65d7d0';ctx.fillRect(ep.x-2,ep.y-2,4,4);}
  ctx.fillStyle=objective>=2?'#65d7d0':'#7e8d98';ctx.fillRect(exitPoint.x-3,exitPoint.y-3,6,6);
  for(const e of enemies){if(!e.alive)continue;const p=point(e.mesh.position.x,e.mesh.position.z);ctx.fillStyle='#d66b58';ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();}
  if(savimbi.visible){const p=point(savimbi.position.x,savimbi.position.z);ctx.fillStyle='#65d7d0';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();}
  const p=point(player.position.x,player.position.z);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-yaw);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
 }
-function updatePrompt(){if(!started||paused||completed){ui.prompt.classList.add('hidden');return;}const d=player.position.distanceTo(new THREE.Vector3(0,0,-18));const exit=player.position.distanceTo(new THREE.Vector3(0,0,-30));const can=(objective===0&&d<3.2)||(objective>=2&&exit<3.5&&enemies.every(e=>!e.alive));ui.prompt.classList.toggle('hidden',!can);ui.prompt.textContent=objective===0?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';}
-function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(dodgeCooldown>0)dodgeCooldown=Math.max(0,dodgeCooldown-dt);if(invulnTimer>0)invulnTimer=Math.max(0,invulnTimer-dt);updateEvadeHud();if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · ACOMPANHA';showToast('Savimbi está pronto. Enche o combo para activar o apoio.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
+function updatePrompt(){
+ if(!started||paused||completed||cinematic>0){ui.prompt.classList.add('hidden');return;}
+ const record=nearestEvidence(),d=player.position.distanceTo(new THREE.Vector3(0,0,-18)),exit=player.position.distanceTo(new THREE.Vector3(0,0,-30));
+ const terminal=objective===0&&d<3.2,canExit=objective>=2&&exit<3.5&&enemies.every(e=>!e.alive);
+ const can=!!record||terminal||canExit;ui.prompt.classList.toggle('hidden',!can);
+ ui.prompt.textContent=record?'E · RECOLHER REGISTO':terminal?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';
+}
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(dodgeCooldown>0)dodgeCooldown=Math.max(0,dodgeCooldown-dt);if(invulnTimer>0)invulnTimer=Math.max(0,invulnTimer-dt);updateEvadeHud();if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · ACOMPANHA';showToast('Savimbi está pronto. Enche o combo para activar o apoio.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();for(const r of evidenceRecords)if(!r.collected){r.group.rotation.y+=dt*.65;r.group.position.y=.8+Math.sin(performance.now()*.002+r.index)*.09;}}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
 tick();
 
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));});
@@ -395,4 +429,4 @@ zone.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e);}
 function moveJoy(e){if(!joyCenter)return;const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y;const len=Math.hypot(dx,dy),scale=Math.min(1,len/42);const x=len?dx/len*scale:0,y=len?dy/len*scale:0;knob.style.transform=`translate(${x*36}px,${y*36}px)`;moveX=x;moveZ=-y;}
 function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyCenter=null;moveX=0;moveZ=0;knob.style.transform='translate(0,0)';}
 zone.addEventListener('pointerup',endJoy);zone.addEventListener('pointercancel',endJoy);
-setCombo(0);updateHealth();updateAmmo();updateEvadeHud();setObjective('Investiga a instalação','Encontra o terminal de arquivo.');
+setCombo(0);updateHealth();updateAmmo();updateEvadeHud();updateEvidenceHud();setObjective('Investiga a instalação','Encontra o terminal de arquivo.');
