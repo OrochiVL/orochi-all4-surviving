@@ -103,16 +103,23 @@ function character(color,accent,role='operative'){
 const player=character(0x1b2734,0x8d6d46,'hero');player.position.set(0,0,5);scene.add(player);
 const savimbi=character(0x353d35,0xb68a4d,'mentor');savimbi.scale.set(1.1,1.1,1.1);savimbi.visible=false;scene.add(savimbi);
 const enemies=[];
-function makeEnemy(x,z){
- const g=character(0x523c39,0x7d4437,'security');g.position.set(x,0,z);scene.add(g);
+function makeEnemy(x,z,type='guard'){
+ const profiles={
+  rusher:{hp:3,speed:2.05,range:2.65,damage:9,cooldown:1.45,windup:.48,color:0x70463b,accent:0xc06c45,label:'ASSALTANTE'},
+  marksman:{hp:3,speed:.72,range:15,damage:8,cooldown:2.65,windup:.95,color:0x3d4d59,accent:0x6c9aa6,label:'ATIRADOR'},
+  heavy:{hp:7,speed:.82,range:3.15,damage:18,cooldown:2.25,windup:.82,color:0x49423d,accent:0xb28a55,label:'BLINDADO'},
+  guard:{hp:4,speed:1.18,range:3.05,damage:12,cooldown:1.9,windup:.62,color:0x523c39,accent:0x7d4437,label:'SEGURANÇA'}
+ };
+ const p=profiles[type]||profiles.guard;
+ const g=character(p.color,p.accent,'security');g.position.set(x,0,z);scene.add(g);
  const bar=new THREE.Group();bar.position.set(0,2.55,0);
  const back=new THREE.Mesh(new THREE.PlaneGeometry(.9,.11),mat(0x160f10));back.position.z=0;bar.add(back);
  const fill=new THREE.Mesh(new THREE.PlaneGeometry(.84,.065),mat(0xb64e3e));fill.position.set(0,0,.012);bar.add(fill);g.add(bar);
- const telegraph=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,6,24),new THREE.MeshBasicMaterial({color:0xff5b48,transparent:true,opacity:.8}));
+ const telegraph=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,6,24),new THREE.MeshBasicMaterial({color:type==='marksman'?0xffbd63:0xff5b48,transparent:true,opacity:.8}));
  telegraph.rotation.x=-Math.PI/2;telegraph.position.y=.07;telegraph.visible=false;g.add(telegraph);
- enemies.push({mesh:g,hp:4,maxHp:4,alive:true,attackWait:1.2+Math.random()*.8,windup:0,bar,barFill:fill,hitFlash:0,telegraph,flankSign:Math.random()<.5?-1:1});
+ enemies.push({mesh:g,type,label:p.label,speed:p.speed,range:p.range,damage:p.damage,cooldown:p.cooldown,windupDuration:p.windup,hp:p.hp,maxHp:p.hp,alive:true,attackWait:1.1+Math.random()*.9,windup:0,bar,barFill:fill,hitFlash:0,telegraph,flankSign:Math.random()<.5?-1:1,moving:false});
 }
-makeEnemy(-6,-12);makeEnemy(6,-23);makeEnemy(10,-5);
+makeEnemy(-6,-12,'rusher');makeEnemy(6,-23,'marksman');makeEnemy(10,-5,'heavy');
 function addFacilityDetails(){
  const pipeMat=mat(0x596873,.42,.62),warning=mat(0xd5a34e,.5,.25),screenMat=new THREE.MeshStandardMaterial({color:0x42b8c4,emissive:0x12616c,emissiveIntensity:1.8,roughness:.3});
  for(let z=-29;z<11;z+=7){
@@ -302,33 +309,53 @@ function updateMentorFollow(dt){
  const delta=desired.sub(savimbi.position);delta.y=0;
  if(delta.length()>1.6){delta.normalize();savimbi.position.addScaledVector(delta,dt*3.2);savimbi.rotation.y=Math.atan2(-delta.x,-delta.z);}
 }
+function defeatPlayer(){
+ health=0;updateHealth();started=false;document.exitPointerLock?.();
+ ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');setScreen(ui.gameover);
+}
+function damagePlayer(amount,message){
+ if(invulnTimer>0||allyActive)return;
+ health=clamp(health-amount,0,100);updateHealth();playTone(115,52,.2,'square',.05);
+ $('game-shell').classList.add('damage-hit');setTimeout(()=>$('game-shell').classList.remove('damage-hit'),180);
+ if(health<=0){defeatPlayer();return;}
+ showToast(message);
+}
 function updateEnemies(dt){
  if(!started||paused||cinematic>0)return;
  for(const e of enemies){
   if(!e.alive)continue;
   e.moving=false;e.bar.quaternion.copy(camera.quaternion);
-  if(e.hitFlash>0){e.hitFlash=Math.max(0,e.hitFlash-dt);e.mesh.userData.armor.emissive.setHex(0xff5038);e.mesh.userData.armor.emissiveIntensity=1.35;}else{e.mesh.userData.armor.emissive.setHex(0x000000);e.mesh.userData.armor.emissiveIntensity=0;}
+  if(e.hitFlash>0){e.hitFlash=Math.max(0,e.hitFlash-dt);e.mesh.userData.armor.emissive.setHex(0xff5038);e.mesh.userData.armor.emissiveIntensity=1.35;}
+  else{e.mesh.userData.armor.emissive.setHex(0x000000);e.mesh.userData.armor.emissiveIntensity=0;}
   const toPlayer=player.position.clone().sub(e.mesh.position);toPlayer.y=0;
-  const dist=toPlayer.length();
-  if(e.windup<=0&&dist>2.35&&dist<20){
-   const forward=toPlayer.clone().normalize();
-   const side=new THREE.Vector3(-forward.z,0,forward.x).multiplyScalar(e.flankSign*.28);
-   const move=forward.clone().add(side),next=e.mesh.position.clone().addScaledVector(move,dt*1.18);
-   if(!isBlocked(next.x,next.z,.48)){e.mesh.position.x=next.x;e.mesh.position.z=next.z;e.moving=true;}else e.flankSign*=-1;
-   e.mesh.rotation.y=Math.atan2(-forward.x,-forward.z);
+  const dist=toPlayer.length();const forward=dist>.001?toPlayer.clone().normalize():new THREE.Vector3(0,0,1);
+  const side=new THREE.Vector3(-forward.z,0,forward.x).multiplyScalar(e.flankSign*.22);
+  if(e.windup<=0){
+   let move=null;
+   if(e.type==='rusher'&&dist>1.9&&dist<23)move=forward.clone().add(side);
+   else if(e.type==='heavy'&&dist>2.65&&dist<17)move=forward.clone().add(side);
+   else if(e.type==='guard'&&dist>2.5&&dist<19)move=forward.clone().add(side);
+   else if(e.type==='marksman'){
+    if(dist>10)move=forward.clone();
+    else if(dist<6.8)move=forward.clone().negate();
+    else if(dist>=6.8&&dist<=10)move=side.clone().multiplyScalar(.7);
+   }
+   if(move&&move.lengthSq()>.001){
+    move.normalize();const next=e.mesh.position.clone().addScaledVector(move,dt*e.speed);
+    if(!isBlocked(next.x,next.z,.48)){e.mesh.position.x=next.x;e.mesh.position.z=next.z;e.moving=true;}
+    else e.flankSign*=-1;
+   }
   }
-  if(dist<=3.05){e.attackWait-=dt;if(e.attackWait<=0&&e.windup<=0){e.windup=.62;e.telegraph.visible=true;showToast('Ataque inimigo! Esquiva ou ganha distância.');}}
+  e.mesh.rotation.y=Math.atan2(-forward.x,-forward.z);
+  const inRange=e.type==='marksman'?dist>3.5&&dist<e.range:dist<=e.range;
+  if(inRange&&e.windup<=0){e.attackWait-=dt;if(e.attackWait<=0){e.windup=e.windupDuration;e.telegraph.visible=true;showToast(e.type==='marksman'?'Atirador inimigo está a preparar um disparo!':e.type==='heavy'?'Blindado prepara um ataque pesado!':'Ameaça inimiga a preparar ataque!');}}
   if(e.windup>0){
-   e.windup-=dt;e.telegraph.material.opacity=.45+Math.sin(performance.now()*.025)*.35;
+   e.windup-=dt;e.telegraph.material.opacity=.48+Math.sin(performance.now()*.025)*.32;
    if(e.windup<=0){
-    e.telegraph.visible=false;e.attackWait=1.8+Math.random()*.5;
+    e.telegraph.visible=false;e.attackWait=e.cooldown+Math.random()*.45;
     const range=e.mesh.position.distanceTo(player.position);
-    if(range<3.25&&!allyActive&&invulnTimer<=0){
-     health=clamp(health-12,0,100);updateHealth();playTone(115,52,.2,'square',.05);
-     $('game-shell').classList.add('damage-hit');setTimeout(()=>$('game-shell').classList.remove('damage-hit'),180);
-     if(health<=0){health=0;updateHealth();started=false;document.exitPointerLock?.();ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.crosshair.classList.add('hidden');setScreen(ui.gameover);return;}
-     else showToast('Foste atingido. Usa Shift para esquivar.');
-    }else if(range<3.25&&allyActive)showToast('Savimbi interceptou o ataque inimigo.');
+    const hit=e.type==='marksman'?(range<e.range&&range>3.1):range<e.range+.35;
+    if(hit)damagePlayer(e.damage,e.type==='marksman'?'Foste atingido por um disparo. Procura cobertura!':e.type==='heavy'?'O ataque pesado atingiu-te!':'Foste atingido. Usa Shift para esquivar.');
    }
   }
  }
