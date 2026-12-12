@@ -6,7 +6,7 @@ const ui = {
   complete:$('complete-screen'), mobile:$('mobile-controls'), objective:$('objective-text'),
   sub:$('objective-sub'), prompt:$('interaction-prompt'), toast:$('toast'), combo:$('combo-fill'),
   comboLabel:$('combo-label'), health:$('health-fill'), healthLabel:$('health-label'), ammoLabel:$('ammo-label'),
-  allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair')
+  allyState:$('ally-state'), ally:$('ally-btn'), mobileAlly:$('mobile-ally'), crosshair:$('crosshair'), radar:$('radar-map')
 };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const sceneHost = $('scene');
@@ -310,8 +310,23 @@ function updateCamera(dt){let desired;if(cinematic>0){cinematic-=dt;const target
  if(cameraMode===0){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.3-pitch*2,Math.cos(yaw)*7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(lookDir,4));}
  else{const offset=new THREE.Vector3(Math.sin(yaw)*.7,2.05,Math.cos(yaw)*.7);desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(lookDir,12));}}
 function toggleCamera(){cameraMode=1-cameraMode;showToast(cameraMode===0?'Câmara: terceira pessoa.':'Câmara: sobre o ombro.');}
+function updateRadar(){
+ const canvas=ui.radar;if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(5,13,22,.92)';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='rgba(150,180,190,.16)';ctx.lineWidth=1;
+ for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(i*w/4,0);ctx.lineTo(i*w/4,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*h/4);ctx.lineTo(w,i*h/4);ctx.stroke();}
+ const point=(x,z)=>({x:(x+18)/36*w,y:(z+33)/46*h});
+ const terminalPoint=point(0,-18),exitPoint=point(0,-30);
+ const goal=objective===0?terminalPoint:objective>=2?exitPoint:null;
+ if(goal){const p=point(player.position.x,player.position.z);ctx.strokeStyle='rgba(216,173,98,.65)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(goal.x,goal.y);ctx.stroke();ctx.setLineDash([]);}
+ ctx.fillStyle='#d8ad62';ctx.fillRect(terminalPoint.x-3,terminalPoint.y-3,6,6);
+ ctx.fillStyle=objective>=2?'#65d7d0':'#7e8d98';ctx.fillRect(exitPoint.x-3,exitPoint.y-3,6,6);
+ for(const e of enemies){if(!e.alive)continue;const p=point(e.mesh.position.x,e.mesh.position.z);ctx.fillStyle='#d66b58';ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();}
+ if(savimbi.visible){const p=point(savimbi.position.x,savimbi.position.z);ctx.fillStyle='#65d7d0';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();}
+ const p=point(player.position.x,player.position.z);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-yaw);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
+}
 function updatePrompt(){if(!started||paused||completed){ui.prompt.classList.add('hidden');return;}const d=player.position.distanceTo(new THREE.Vector3(0,0,-18));const exit=player.position.distanceTo(new THREE.Vector3(0,0,-30));const can=(objective===0&&d<3.2)||(objective>=2&&exit<3.5&&enemies.every(e=>!e.alive));ui.prompt.classList.toggle('hidden',!can);ui.prompt.textContent=objective===0?'E · ACEDER AO TERMINAL':'E · SAIR DA INSTALAÇÃO';}
-function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · DISPONÍVEL';showToast('Savimbi está pronto para ser chamado.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused&&!completed){if(attackCooldown>0)attackCooldown-=dt;if(reloadTimer>0){reloadTimer-=dt;if(reloadTimer<=0){const needed=24-ammo;const loaded=Math.min(needed,reserveAmmo);ammo+=loaded;reserveAmmo-=loaded;updateAmmo();playTone(260,520,.16,'triangle',.035);showToast('Carregador pronto.');}}if(allyCooldown>0){allyCooldown-=dt;if(allyCooldown<=0){ui.allyState.textContent='SAVIMBI · DISPONÍVEL';showToast('Savimbi está pronto para ser chamado.');}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.add('hidden');}updatePlayer(dt);updateEnemies(dt);updateAlly(dt);updateMentorFollow(dt);updateCombatEffects(dt);updatePrompt();updateRadar();}updateCamera(dt);if(allyActive)animateCharacter(savimbi,true,dt);for(const e of enemies)if(e.alive)animateCharacter(e.mesh,true,dt);dust.rotation.y+=dt*.012;renderer.render(scene,camera);}
 tick();
 
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));});
