@@ -3,7 +3,7 @@
 Third-person action-adventure and political thriller in an alternate-history Angola. The project targets desktop and mobile browsers, with a long-term streamer-friendly direction.
 
 ## Current status
-The public build is an early Three.js technical prototype. It is not yet the Angola story version. The previous NEXA/NEON/Kinaxixi sandbox remains in the repository as a technical baseline while the new vertical slice is developed.
+The repository preserves the original NEXA/NEON/Kinaxixi sandbox as a technical baseline. The Angola story version is being developed separately in `v2.html` / `v2.js` as a Mission 01 vertical slice. It remains a prototype: procedural placeholder characters, blockout environment and no final art, voice acting or authored cinematic assets.
 
 ## Narrative documents
 - `docs/STORY_BIBLE_V2.md` — new story canon and characters.
@@ -23,7 +23,12 @@ The public build is an early Three.js technical prototype. It is not yet the Ang
 
 The opening Parliament sequence is a prologue showing the final chapter's crisis. It freezes into the main menu; starting a new game takes the player back to Mission 01.
 
-## Run the current technical prototype
+## Run the Angola story prototype (Mission 01)
+1. Start a local server in the project directory: `python3 -m http.server 8000`
+2. Open `http://localhost:8000/v2.html`.
+3. Internet access is required for the Three.js CDN import.
+
+## Run the legacy technical sandbox
 1. Start a local server in the project directory:
    `python3 -m http.server 8000`
 2. Open `http://localhost:8000`.
@@ -34,12 +39,15 @@ Desktop:
 - WASD: move
 - Mouse: look around
 - E: interact
-- Space: attack
-- F: legacy prototype ability
+- Space: fire
+- R: reload (24-round magazine, 96 reserve)
+- F: call Savimbi when combo is full
+- G or C: switch camera
 
 Mobile:
 - Virtual joystick: move
-- On-screen buttons: interact, attack and legacy ability
+- Drag the right side of the game view: look around
+- On-screen buttons: interact, fire, reload, camera and Savimbi assist
 
 These controls describe the legacy sandbox and will be updated as the Angola vertical slice is implemented.
 
