@@ -177,7 +177,7 @@ function updateCombatEffects(dt){
  for(let i=combatEffects.length-1;i>=0;i--){const fx=combatEffects[i];fx.life-=dt;fx.object.material.opacity=Math.max(0,fx.life/fx.maxLife);if(fx.life<=0){scene.remove(fx.object);fx.object.geometry.dispose();fx.object.material.dispose();combatEffects.splice(i,1);}}
 }
 function attack(){
- if(!started||paused||completed||attackCooldown>0)return;
+ if(!started||paused||completed||cinematic>0||attackCooldown>0)return;
  attackCooldown=.24;
  player.userData.recoil=.12;player.userData.muzzleFlash.visible=true;player.userData.muzzleLight.intensity=3;
  const origin=player.position.clone().add(new THREE.Vector3(0,1.42,0));
@@ -206,7 +206,7 @@ function attack(){
  }
  if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');showToast('Área segura. A saída foi desbloqueada.');}
 }
-function callSavimbi(){if(combo<100||allyActive||allyCooldown>0)return;allyActive=true;allyTimer=18;combo=0;setCombo(0);cinematic=2.5;savimbi.visible=true;savimbi.position.copy(player.position).add(new THREE.Vector3(0,0,3));ui.allyState.textContent='SAVIMBI · EM COMBATE';ui.allyState.style.color='#e3bd75';showToast('SAVIMBI: “Estou aqui. Avança, não pares!”');}
+function callSavimbi(){if(combo<100||allyActive||allyCooldown>0||cinematic>0)return;allyActive=true;allyTimer=18;combo=0;setCombo(0);cinematic=2.5;savimbi.visible=true;savimbi.position.copy(player.position).add(new THREE.Vector3(0,0,3));ui.allyState.textContent='SAVIMBI · EM COMBATE';ui.allyState.style.color='#e3bd75';showToast('SAVIMBI: “Estou aqui. Avança, não pares!”');}
 function updateAlly(dt){
  if(!allyActive)return;
  allyTimer-=dt;allyShotCooldown-=dt;
@@ -224,7 +224,7 @@ function updateAlly(dt){
    target.hp-=1;target.hitFlash=.12;
    target.barFill.scale.x=Math.max(.001,target.hp/target.maxHp);
    target.barFill.position.x=-(1-target.hp/target.maxHp)*.42;
-   if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');}
+   if(target.hp<=0){target.alive=false;scene.remove(target.mesh);showToast('Savimbi neutralizou uma unidade.');if(enemies.every(e=>!e.alive)&&objective===1){objective=2;setObjective('Alcança a saída','O corredor está livre. Segue para a saída de serviço.');}}
   }
   savimbi.rotation.y=Math.atan2(-dir.x,-dir.z);
  }else{
