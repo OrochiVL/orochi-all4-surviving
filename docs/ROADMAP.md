@@ -1,51 +1,71 @@
-# Roadmap de produção
+# OROCHI: ALL 4 SURVIVING — Production Roadmap
+Version 2.0 — 12 December 2026
 
-## Fase 0 — Fundamentos (actual)
-- Definir cânone e pilares.
-- Criar protótipo Web 3D.
-- Validar teclado, rato e toque.
-- Validar loop básico: explorar, recolher, enfrentar ameaça, chegar à saída.
+## Current baseline
+The published Three.js prototype is a technical sandbox. It proves basic browser 3D, movement, enemies, pickups and touch controls. Its former 2099/NEXA storyline is no longer the proposed canon. Preserve the code and deployment while building the Angola vertical slice in controlled commits.
 
-## Fase 1 — Vertical slice do Ato 1
-- Arte original para Kinaxixi e interiores.
-- Modelo e animações de Orochi.
-- Kira e Luna como companheiras com comportamentos próprios.
-- Stealth: ruído, cobertura, linha de visão e estados de alerta.
-- Inventário, cura, crafting e recursos.
-- Diálogos e primeira escolha moral.
-- Áudio ambiente, passos, respiração e efeitos.
+## Phase 1 — Narrative foundation
+- [x] Establish Angola alternate-history direction.
+- [x] Create historical timeline and character research register.
+- [x] Create Story Bible v2.
+- [x] Create mission production breakdown v2.
+- [ ] Source-check detailed historical scenes and dates.
+- [ ] Complete legal/likeness clearance register.
+- [ ] Lock character biographies and dialogue outlines.
 
-## Fase 2 — Narrativa e sistemas
-- Sistema de reputação e memória de NPCs.
-- Sanidade e consequências por violência contra civis.
-- Fúria Neon com custo persistente por capítulo.
-- Drones e invasão de Kira com custo de memória.
-- Bosses com padrões distintos.
-- Guardar/carregar progresso.
+## Phase 2 — Mission 01 vertical slice: O Regresso
+- [ ] New mission scene: secret reconstruction facility.
+- [ ] Orochi player controller and placeholder character.
+- [ ] Savimbi mentor dialogue and tutorial prompts.
+- [ ] Third-person free-follow camera.
+- [ ] Over-the-shoulder camera and camera toggle.
+- [ ] Combo meter and special-assist activation.
+- [ ] Savimbi temporary AI ally, cinematic entrance and duration/cooldown.
+- [ ] Mission objective and completion state.
+- [ ] Mobile control layout including camera and assist buttons.
+- [ ] Desktop/mobile browser test and performance pass.
 
-## Fase 3 — Serviço online
-- Backend para contas, saves e telemetria consentida.
-- API de sessões e estado de jogo.
-- Protecção contra abuso e validação no servidor.
-- Deploy HTTPS, CDN e monitorização.
-- Testes em dispositivos móveis de gama baixa e média.
+## Phase 3 — Prologue cinematic
+- [ ] Parliament-inspired fictional environment blockout.
+- [ ] Cinematic timeline, camera cuts and freeze-frame.
+- [ ] Main menu overlay and New Game transition to Mission 01.
+- [ ] Skip/replay cinematic controls.
+- [ ] Mobile-safe menu layout.
 
-## Fase 4 — Ferramentas para streamers
-- HUD e modo streamer.
-- Eventos de audiência configuráveis.
-- Votações moderadas em momentos seleccionados.
-- Integração OAuth Twitch/YouTube num backend seguro.
-- Painel do streamer e controlos anti-spam.
+## Phase 4 — Narrative systems
+- [ ] Dialogue and branching choice framework.
+- [ ] Evidence collection with source metadata.
+- [ ] Map and mission selection.
+- [ ] Companion state and reputation.
+- [ ] Save/load progress.
 
-## Fase 5 — Produção completa
-- Construir os cinco actos.
-- Cinemáticas, captura de voz e localização.
-- Optimização gráfica e acessibilidade.
-- QA, testes de segurança e lançamento faseado.
+## Phase 5 — Missions and environments
+- [ ] Mission 02: Luanda Não Esquece.
+- [ ] Mission 03: Os Arquivos do Poder.
+- [ ] Mission 04: A Rede.
+- [ ] Mission 05: Para Além da Capital.
+- [ ] Mission 06: O Sistema.
+- [ ] Mission 07: A Sucessão.
+- [ ] Final Mission: O Presidente.
 
-## Critérios de passagem
-Não avançar para multiplayer ou integração de audiência antes de:
-- o loop central ser divertido e estável;
-- os controlos móveis funcionarem de forma consistente;
-- o progresso poder ser guardado;
-- existir uma política clara de privacidade e moderação.
+## Phase 6 — Production quality
+- [ ] Character models, animation and voice.
+- [ ] Environment art and optimisation.
+- [ ] Original sound and licensed music.
+- [ ] Accessibility and localisation.
+- [ ] Device performance profiling.
+
+## Phase 7 — Online and streamer features
+- [ ] Backend and cloud saves.
+- [ ] Streamer-safe mode.
+- [ ] Optional audience participation in non-critical choices.
+- [ ] Secure platform authentication and moderation.
+- [ ] Privacy, security and abuse testing.
+
+## Release gates
+Do not move to the next major phase until:
+1. The current build launches from the published URL.
+2. Desktop and mobile controls work.
+3. No blocking JavaScript errors remain.
+4. New functionality is documented and committed.
+5. The main branch remains deployable.
